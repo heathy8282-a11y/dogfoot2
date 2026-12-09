@@ -1,0 +1,84 @@
+// Cloudflare Pages Function: /api/notes
+// Notes live in a KV namespace bound as NOTES, one key per writer ("note:<id>").
+// A writer is identified by a random secret token kept in their browser; the note id is a hash of it,
+// so only the browser that wrote a note can change or remove it.
+const COLORS = ['c0', 'c1', 'c2', 'c3'];
+const STICKERS = ['s0', 's1', 's2', 's3'];
+const MAX_NOTES = 1000;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+
+const idOf = async (token) => {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return [...new Uint8Array(hash)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+const tokenOf = (request) => {
+  const t = request.headers.get('x-note-token') || '';
+  return /^[A-Za-z0-9_-]{20,100}$/.test(t) ? t : null;
+};
+
+const listNotes = async (kv) => {
+  const notes = [];
+  let cursor;
+  do {
+    const page = await kv.list({ prefix: 'note:', cursor });
+    const values = await Promise.all(page.keys.map((k) => kv.get(k.name, 'json')));
+    values.forEach((v, i) => {
+      if (v && v.msg) notes.push({ id: page.keys[i].name.slice(5), ...v });
+    });
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return notes.sort((a, b) => (a.at || 0) - (b.at || 0));
+};
+
+export async function onRequest({ request, env }) {
+  const kv = env.NOTES;
+  if (!kv) return json({ error: 'no-storage' }, 503);
+
+  if (request.method === 'GET') return json({ notes: await listNotes(kv) });
+
+  const token = tokenOf(request);
+  if (!token) return json({ error: 'no-token' }, 401);
+  const id = await idOf(token);
+  const key = 'note:' + id;
+
+  if (request.method === 'PUT') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'bad-request' }, 400);
+    }
+    const msg = String(body?.msg ?? '').trim().slice(0, 300);
+    const from = String(body?.from ?? '').trim().slice(0, 20);
+    if (!msg || !from) return json({ error: 'empty' }, 400);
+
+    const old = await kv.get(key, 'json');
+    if (!old) {
+      const count = (await kv.list({ prefix: 'note:', limit: MAX_NOTES })).keys.length;
+      if (count >= MAX_NOTES) return json({ error: 'full' }, 409);
+    }
+    const note = {
+      msg,
+      from,
+      c: COLORS.includes(body.c) ? body.c : 'c0',
+      s: STICKERS.includes(body.s) ? body.s : 's0',
+      at: old?.at || Date.now(),
+      edited: Date.now(),
+    };
+    await kv.put(key, JSON.stringify(note));
+    return json({ note: { id, ...note } });
+  }
+
+  if (request.method === 'DELETE') {
+    await kv.delete(key);
+    return json({ ok: true });
+  }
+
+  return json({ error: 'method-not-allowed' }, 405);
+}

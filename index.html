@@ -149,7 +149,7 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
   <div id="pileWrap" hidden><p class="ptitle">트리에 다 못 매단 쪽지들</p><div class="pile" id="pile"></div></div>
   <div class="empty" id="empty" hidden>아직 매달린 쪽지가 없어요. 첫 번째 쪽지를 매달아 보세요.</div>
   <details id="all"><summary>쪽지 모두 펼쳐 보기</summary><div class="board" id="board"></div></details>
-  <footer>한 사람당 쪽지 한 장을 매달 수 있고, 언제든 다시 열어 고칠 수 있어요. 보드 주인은 쪽지를 정리할 수 있어요.</footer>
+  <footer>한 사람당 쪽지 한 장을 매달 수 있고, 쪽지를 쓴 기기와 브라우저에서 언제든 다시 열어 고칠 수 있어요.</footer>
  </div>
 </section>
 
@@ -170,10 +170,6 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
 <div class="ov" id="ovView" role="dialog" aria-modal="true">
  <div class="sheet" id="viewBox"><div class="vmsg" id="vMsg"></div><div class="vfrom" id="vFrom"></div>
   <div class="row"><button type="button" class="btn del" id="vDel" hidden>쪽지 떼기</button><button type="button" class="btn" id="vEdit" hidden>고치기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>
-</div>
-<div class="ov" id="ovName" role="dialog" aria-modal="true" aria-labelledby="nt">
- <form class="sheet" id="nameForm"><h2 id="nt">받는 사람 바꾸기</h2><label for="fTo">To.</label><input id="fTo" maxlength="24" required>
-  <div class="row"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div></form>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -221,8 +217,14 @@ for(let k=1;k<=9;k++){const y=70+k*38,hw=185*(y-40)/400*.82;for(let j=0;j<k;j++)
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 for(let i=SLOTS.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[SLOTS[i],SLOTS[j]]=[SLOTS[j],SLOTS[i]]}
 
-/* state */
-let db=null,user=null,me=null,owner=false,notes=[],toName='우리 모두에게',pick={c:'c0',s:'s0'},viewing=null,live=false,ready=false,seen=null;
+/* state: notes come from the Cloudflare function at /api/notes; this browser's secret token identifies its own note */
+const API='/api/notes';
+const newToken=()=>{const b=crypto.getRandomValues(new Uint8Array(24));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let token='';try{token=localStorage.getItem('rp-token')||''}catch{}
+if(!/^[A-Za-z0-9_-]{20,100}$/.test(token)){token=newToken();try{localStorage.setItem('rp-token',token)}catch{}}
+const idOf=async t=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('')};
+let me=null,notes=[],toName='우리 모두에게',pick={c:'c0',s:'s0'},viewing=null,live=false,status='loading',seen=null,pending=null;
+const byAt=(a,b)=>(a.at||0)-(b.at||0);
 const SAMPLE=[
  {id:'x1',from:'눈사람',msg:'올해도 정말 고마웠어!\n내년엔 더 자주 보자.',c:'c0',s:'s0',at:1},
  {id:'x2',from:'루돌프',msg:'새해 복 많이 받고\n하는 일 다 잘 되길 바랄게.',c:'c2',s:'s1',at:2},
@@ -238,7 +240,7 @@ const render=()=>{
  const extra=list.slice(SLOTS.length);$('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
  $('board').innerHTML=list.map(n=>`<button class="card ${okC(n.c)}" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
  $('empty').hidden=list.length>0;
- $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):(ready&&!db?'예시 쪽지예요. 이 보기에서는 저장할 수 없어요.':'쪽지를 불러오는 중…');
+ $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
  $('toName').textContent=toName;
  $('writeBtn').textContent=notes.some(n=>n.id===me)?'내 쪽지 고치기':'쪽지 매달기';
  if(live)seen=new Set(notes.map(n=>n.id));
@@ -267,7 +269,7 @@ const openWrite=()=>{
  pick={c:mine?.c||'c0',s:mine?.s||'s0'};drawPicks();
  $('len').textContent=`${$('fMsg').value.length} / 300`;$('err').textContent='';
  $('delMine').hidden=!mine;$('wt').textContent=mine?'내 쪽지 고치기':'쪽지 매달기';
- if(!db||!me)$('err').textContent='로그인한 상태에서만 쪽지를 매달 수 있어요.';
+ if(!live||!me)$('err').textContent='지금은 쪽지를 저장할 수 없어요. 잠시 후 다시 시도해 주세요.';
  open('ovWrite');
 };
 $('writeBtn').addEventListener('click',openWrite);
@@ -276,48 +278,51 @@ $('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const msg=$('fMsg').value.trim(),from=$('fFrom').value.trim();
  if(!msg||!from){$('err').textContent='메시지와 닉네임을 모두 적어 주세요.';return}
- if(!db||!me){$('err').textContent='로그인한 상태에서만 쪽지를 매달 수 있어요.';return}
+ if(!live||!me){$('err').textContent='지금은 쪽지를 저장할 수 없어요. 잠시 후 다시 시도해 주세요.';return}
  $('save').disabled=true;
  try{const old=notes.find(n=>n.id===me);
-  await db.doc('notes/'+me).set({msg,from,c:pick.c,s:pick.s,at:old?.at||Date.now(),edited:Date.now()});
+  const r=await fetch(API,{method:'PUT',headers:{'content-type':'application/json','x-note-token':token},body:JSON.stringify({msg,from,c:pick.c,s:pick.s})});
+  if(!r.ok)throw r.status;
+  const {note}=await r.json();
+  pending={note,until:Date.now()+90000};notes=notes.filter(n=>n.id!==me).concat(note).sort(byAt);render();
   try{localStorage.removeItem('rp-draft')}catch{}
   close();toast(old?'쪽지를 고쳤어요':'트리에 쪽지를 매달았어요!');
- }catch{$('err').textContent='저장하지 못했어요. 이 보드에 쓸 권한이 없을 수 있어요.'}
+ }catch(code){$('err').textContent=code===409?'트리가 쪽지로 가득 찼어요.':'저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}
  $('save').disabled=false;
 });
-const removeNote=async id=>{try{await db.doc('notes/'+id).delete();close();toast('쪽지를 뗐어요')}catch{toast('쪽지를 떼지 못했어요')}};
-$('delMine').addEventListener('click',()=>removeNote(me));
+const removeNote=async()=>{try{const r=await fetch(API,{method:'DELETE',headers:{'x-note-token':token}});if(!r.ok)throw 0;
+ pending={note:null,until:Date.now()+90000};notes=notes.filter(n=>n.id!==me);render();close();toast('쪽지를 뗐어요')}catch{toast('쪽지를 떼지 못했어요')}};
+$('delMine').addEventListener('click',removeNote);
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('.tag,.card');if(!b)return;
  const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
  $('viewBox').style.background=COLORS.find(x=>x[0]===n.c)?.[1]||'#fffaf0';
  $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
- $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&(owner||n.id===me));
+ $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&n.id===me);
  open('ovView');
 });
 $('vEdit').addEventListener('click',()=>{close();openWrite()});
-$('vDel').addEventListener('click',()=>viewing&&removeNote(viewing.id));
-
-$('toName').addEventListener('click',()=>{if(!owner)return;$('fTo').value=toName;open('ovName')});
-$('nameForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('fTo').value.trim();if(!v)return;
- try{await db.doc('board/meta').set({to:v});close()}catch{toast('저장하지 못했어요')}});
+$('vDel').addEventListener('click',removeNote);
 
 render();
 
-/* live data */
+/* live data: load the notes, then check again every 20 seconds.
+   Cloudflare storage can take up to a minute to show a change everywhere, so my own fresh change is kept on top for 90 seconds. */
+const load=async()=>{
+ try{const r=await fetch(API,{cache:'no-store'});
+  if(r.status===503){if(!live){status='nostore';render()}return}
+  if(!r.ok)throw 0;
+  let list=(await r.json()).notes.filter(n=>n&&n.msg);
+  if(pending&&Date.now()<pending.until){list=list.filter(n=>n.id!==me);if(pending.note)list.push(pending.note);list.sort(byAt)}
+  notes=list;live=true;status='ok';render();
+ }catch{if(!live){status='fail';render()}}
+};
 (async()=>{
- const timer=setTimeout(()=>{ready=true;render()},10000);
- try{
-  [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(user){try{me=await user.id()}catch{}try{owner=await user.isOwner()}catch{}}
-  if(owner){$('toName').disabled=false;$('toName').classList.add('edit');$('toName').title='받는 사람 바꾸기'}
-  if(!db){clearTimeout(timer);ready=true;render();return}
-  db.collection('notes').onSnapshot(snap=>{clearTimeout(timer);live=true;ready=true;
-   notes=snap.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n.msg).sort((a,b)=>(a.at||0)-(b.at||0));render()},
-   ()=>{clearTimeout(timer);ready=true;db=null;render()});
-  db.doc('board/meta').onSnapshot(s=>{if(s.exists&&s.data().to){toName=String(s.data().to);render()}},()=>{});
- }catch{clearTimeout(timer);ready=true;render()}
+ try{me=await idOf(token)}catch{}
+ await load();
+ setInterval(()=>{if(!document.hidden)load()},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 }
 </script>
