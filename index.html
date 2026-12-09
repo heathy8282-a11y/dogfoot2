@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새해 롤링페이퍼</title>
+<meta name="claude:search" content="크리스마스 분위기의 새해 롤링페이퍼 페이지입니다. 방문한 사람이 닉네임과 메시지, 쪽지 색과 스티커를 골라 커다란 크리스마스 트리에 쪽지를 한 장씩 매달고, 쪽지를 눌러 메시지를 읽습니다. 눈 내리는 밤하늘을 산타 썰매와 루돌프가 날아다닙니다. 연하장, 방명록, 단체 카드와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 들뜬 연말 — 모두가 쪽지를 매다는 단체 연하장
+   IDEA: 눈 내리는 밤, 마을 광장의 커다란 트리에 쪽지를 매다는 풍경
+   PICTURE: 별과 전구가 달린 큰 트리가 화면 중심, 그 위를 산타 썰매와 루돌프가 가로질러 난다
+   COLOUR and TYPE: 깊은 겨울밤 하늘, 소나무 초록, 산타 빨강, 금빛 별, 눈 흰색 / Jua 제목, Nanum Pen Script 쪽지, Gowun Dodum 본문
+   LAYOUT: 하늘(제목·버튼·산타) → 트리와 눈 언덕 → 다 못 단 쪽지 → 모두 펼쳐 보기 */
+:root{color-scheme:light dark;--sky1:light-dark(#173b57,#0b1c2c);--sky2:light-dark(#2a5b78,#14324a);--ink:#f7f3ea;--mute:light-dark(#d6e4ee,#a9bfd0);--red:#c8262f;--gold:#f0c35a;--paper:#fffaf0;--pink:#ffe3df;--mint:#e2f2e6;--blue:#e4eefb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.sky{position:absolute;inset:0 0 auto;height:560px;pointer-events:none;overflow:hidden;z-index:4}
+.moon{position:absolute;right:8%;top:40px;width:70px;height:70px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.35)}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7}
+.sleigh{position:absolute;top:var(--y);left:0;width:clamp(220px,34vw,360px);animation:fly var(--d) linear infinite;animation-delay:var(--dl);transform:translateX(110vw)}
+.sleigh svg{width:100%;height:auto;display:block;animation:bob 1.6s ease-in-out infinite}
+@keyframes fly{from{transform:translateX(110vw)}to{transform:translateX(-120%)}}
+@keyframes bob{50%{transform:translateY(14px) rotate(-2deg)}}
+.legs{animation:gallop .5s ease-in-out infinite alternate;transform-origin:center top;transform-box:fill-box}
+@keyframes gallop{to{transform:rotate(18deg)}}
+.nose{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.4}}
+header{position:relative;z-index:5;text-align:center;padding:48px max(5vw,16px) 8px}
+.kick{margin:0;color:var(--mute);font-size:17px}
+.to{font:clamp(36px,7vw,58px)/1.05 Jua,sans-serif;margin:6px 0 8px;text-wrap:balance}
+.to button{font:inherit;color:var(--gold);background:none;border:0;border-bottom:3px dashed transparent;padding:0;cursor:default}
+.to button.edit{cursor:pointer;border-bottom-color:rgba(240,195,90,.5)}
+.sub{font-size:17px;color:var(--mute);margin:0 auto 18px;max-width:34em}
+.cta{font:20px Jua,sans-serif;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #8d1219,0 10px 24px rgba(0,0,0,.3)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #8d1219}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.count{margin-top:12px;color:var(--mute);font-size:15px;min-height:1.6em}
+.stage{position:relative;z-index:5}
+.tree{position:relative;width:min(760px,96vw);aspect-ratio:400/500;margin:0 auto}
+.tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hill{height:70px;margin-top:-60px;background:radial-gradient(120% 140px at 50% 100%,#f4f8fb 60%,transparent 61%);position:relative;z-index:4}
+.tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(34px,10.5%,78px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
+.tag:hover,.tag:focus-visible{animation:swing .9s ease-in-out}
+@keyframes swing{30%{transform:translate(-50%,0) rotate(calc(var(--r) + 10deg))}65%{transform:translate(-50%,0) rotate(calc(var(--r) - 7deg))}}
+.tag .str{display:block;width:2px;height:12px;margin:0 auto;background:#f6e2a4}
+.tag .pp{display:block;position:relative;border-radius:4px;padding:16px 4px 6px;color:#2a2320;box-shadow:0 6px 12px rgba(0,0,0,.35);font:15px/1.15 "Nanum Pen Script",cursive;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag .pp svg{position:absolute;top:2px;left:50%;width:16px;height:16px;margin-left:-8px}
+.tag.mine .pp{outline:3px solid var(--gold)}
+.tag.new .pp{animation:pop .6s ease-out}
+@keyframes pop{from{transform:scale(.2)}}
+.c0{background:var(--paper)}.c1{background:var(--pink)}.c2{background:var(--mint)}.c3{background:var(--blue)}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:0 max(5vw,16px) 20px;max-width:900px;margin:0 auto;position:relative;z-index:5}
+.pile .tag{position:relative;transform:rotate(var(--r));width:78px}
+.pile .tag:hover{animation:none}
+.below{background:#f4f8fb;color:#22313b;position:relative;z-index:5}
+.below .in{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px}
+.ptitle{text-align:center;font:22px Jua,sans-serif;color:#2b4a5e;margin:0 0 14px}
+details{margin-top:8px}
+summary{font:20px Jua,sans-serif;cursor:pointer;color:var(--red);text-align:center;list-style:none;min-height:44px;padding:10px}
+summary::-webkit-details-marker{display:none}
+.board{columns:240px;column-gap:20px;padding-top:16px}
+.card{break-inside:avoid;margin:0 0 20px;position:relative;color:#2a2320;border-radius:6px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(30,50,70,.18);display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
+.card svg{position:absolute;top:-14px;left:50%;width:34px;height:34px;margin-left:-17px}
+.card .msg{font:23px/1.35 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.card .from{font:21px "Nanum Pen Script",cursive;text-align:right;margin-top:8px;color:#6b4b3e}
+.empty{text-align:center;color:#4b6577;padding:24px 16px;font-size:17px}
+footer{text-align:center;color:#4b6577;font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
+.ov{position:fixed;inset:0;background:rgba(5,14,24,.72);display:none;place-items:center;z-index:10;padding:16px}
+.ov.on{display:grid}
+.sheet{background:var(--paper);color:#2a2320;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.sheet h2{font:28px Jua,sans-serif;margin:0 0 14px;color:var(--red)}
+label{display:block;font-size:14px;color:#5b4a40;margin:12px 0 4px}
+input,textarea{width:100%;font:16px "Gowun Dodum",sans-serif;padding:10px 12px;border:2px solid #e2d6c3;border-radius:10px;background:#fff;color:#2a2320}
+textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:vertical}
+.len{text-align:right;font-size:13px;color:#8a7768}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.pick button{width:48px;height:48px;border-radius:12px;border:3px solid #e2d6c3;cursor:pointer;padding:4px;background:#fff}
+.pick button[aria-pressed=true]{border-color:var(--red)}
+.pick svg{width:100%;height:100%}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn{font:17px Jua,sans-serif;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:#ece3d3;color:#2a2320}
+.btn.pri{background:var(--red);color:#fff}.btn.del{background:none;color:var(--red);margin-right:auto}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:6px}
+.vmsg{font:28px/1.4 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+.vfrom{text-align:right;font:26px "Nanum Pen Script",cursive;color:#6b4b3e;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+@media(max-width:600px){header{padding-top:36px}.tag .pp{font-size:0;padding:14px 0 4px;min-height:26px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .pp{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#d42a33"/><stop offset="1" stop-color="#7d0f16"/></radialGradient>
+  <radialGradient id="gg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f0c35a"/><stop offset="1" stop-color="#9a6b14"/></radialGradient>
+  <linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#1d6a43"/><stop offset=".55" stop-color="#14532f"/><stop offset="1" stop-color="#0c3a20"/></linearGradient>
+  <symbol id="s0" viewBox="0 0 40 40"><rect x="17" y="2" width="6" height="6" rx="1" fill="#c9a24a"/><circle cx="20" cy="23" r="15" fill="url(#gb)"/><path d="M7 21q13 6 26 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><circle cx="14" cy="17" r="3" fill="#fff" opacity=".6"/></symbol>
+  <symbol id="s1" viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 8 3 13-11-7-11 7 3-13L2 15l13-1z" fill="url(#gg)" stroke="#9a6b14" stroke-width="1.2"/></symbol>
+  <symbol id="s2" viewBox="0 0 40 40"><g stroke="#5b9ad6" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 3v34M5 11l30 18M5 29l30-18"/><path d="M15 6l5 4 5-4M15 34l5-4 5 4M5 17l6-1-2-5M35 23l-6 1 2 5M5 23l6 1-2 5M35 17l-6-1 2-5"/></g></symbol>
+  <symbol id="s3" viewBox="0 0 40 40"><rect x="5" y="15" width="30" height="22" rx="2" fill="#2f7a4c"/><rect x="3" y="10" width="34" height="8" rx="2" fill="#3c9460"/><rect x="17" y="10" width="6" height="27" fill="#d42a33"/><path d="M20 10c-6-9-14-4-8 0M20 10c6-9 14-4 8 0" stroke="#d42a33" stroke-width="3" fill="none"/></symbol>
+  <symbol id="deer" viewBox="0 0 70 50" overflow="visible">
+   <g class="legs"><path d="M22 30l-6 12M28 31l-3 13" stroke="#5e3a1a" stroke-width="3.5" stroke-linecap="round"/></g>
+   <g class="legs" style="animation-delay:-.25s"><path d="M44 30l6 11M50 29l9 9" stroke="#6e4520" stroke-width="3.5" stroke-linecap="round"/></g>
+   <ellipse cx="36" cy="26" rx="18" ry="9" fill="#8b5a2b"/><ellipse cx="38" cy="30" rx="12" ry="4" fill="#c9a074"/>
+   <path d="M53 24l4-3" stroke="#e8d3b5" stroke-width="3" stroke-linecap="round"/>
+   <path d="M22 24q-6-8-8-14" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round" fill="none"/>
+   <ellipse cx="11" cy="10" rx="8" ry="6" fill="#8b5a2b"/>
+   <path d="M12 5q-2-7-8-9M12 5q2-6 0-10M8 -1l-4 1M14 5q6-6 10-6M20 -1l1-4" stroke="#7a5230" stroke-width="2" stroke-linecap="round" fill="none"/>
+   <circle cx="9" cy="8" r="1.4" fill="#1b1b1b"/><circle cx="4" cy="12" r="2.6" fill="#3a2414"/>
+  </symbol>
+ </defs>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="sky" aria-hidden="true">
+ <div class="moon"></div><div class="stars" id="stars"></div>
+ <div class="sleigh" style="--y:110px;--d:16s;--dl:-3s"><svg viewBox="0 0 300 90"></svg></div>
+ <div class="sleigh" style="--y:300px;--d:23s;--dl:-14s;width:clamp(150px,20vw,220px);opacity:.75"><svg viewBox="0 0 300 90"></svg></div>
+</div>
+<header>
+ <p class="kick">2027 새해 롤링페이퍼</p>
+ <h1 class="to">To. <button id="toName" type="button" disabled>우리 모두에게</button></h1>
+ <p class="sub">메리 크리스마스, 그리고 새해 복 많이 받으세요. 트리에 마음을 담은 쪽지를 하나 매달아 주세요.</p>
+ <button class="cta" id="writeBtn" type="button">쪽지 매달기</button>
+ <div class="count" id="count">쪽지를 불러오는 중…</div>
+</header>
+<div class="stage">
+ <div class="tree" id="tree">
+  <svg viewBox="0 0 400 500" aria-hidden="true">
+   <ellipse cx="200" cy="478" rx="170" ry="16" fill="rgba(0,0,0,.25)"/>
+   <rect x="180" y="420" width="40" height="58" rx="4" fill="#6b4226"/><rect x="180" y="420" width="12" height="58" fill="#8a5a36"/>
+   <path d="M200 40 L300 170 Q290 176 270 172 L350 290 Q330 298 305 292 L390 430 Q300 446 200 440 Q100 446 10 430 L95 292 Q70 298 50 290 L130 172 Q110 176 100 170 Z" fill="url(#tg)"/>
+   <path d="M200 40 L130 172 Q110 176 100 170 Z M130 172 L50 290 Q70 298 95 292 L140 190Z M95 292 L10 430 Q60 438 110 440 L140 300Z" fill="#2a8456" opacity=".55"/>
+   <path d="M140 150 Q200 180 262 148 M104 250 Q200 290 300 246 M60 380 Q200 430 342 372" stroke="#f0c35a" stroke-width="3" fill="none" opacity=".8"/>
+   <g id="lights"></g>
+   <path d="M200 6l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z" fill="url(#gg)" stroke="#9a6b14" stroke-width="1.5"/>
+   <g transform="translate(70 432)"><rect width="56" height="42" rx="3" fill="#c8262f"/><rect x="24" width="8" height="42" fill="#f0c35a"/><rect x="-3" y="-8" width="62" height="12" rx="2" fill="#a51d25"/></g>
+   <g transform="translate(272 440)"><rect width="64" height="34" rx="3" fill="#2f6fb0"/><rect x="28" width="8" height="34" fill="#fff"/><rect x="-3" y="-8" width="70" height="11" rx="2" fill="#25578a"/></g>
+   <g transform="translate(128 452)"><rect width="38" height="26" rx="3" fill="#f0c35a"/><rect x="15" width="7" height="26" fill="#c8262f"/></g>
+  </svg>
+ </div>
+ <div class="hill"></div>
+</div>
+<section class="below">
+ <div class="in">
+  <div id="pileWrap" hidden><p class="ptitle">트리에 다 못 매단 쪽지들</p><div class="pile" id="pile"></div></div>
+  <div class="empty" id="empty" hidden>아직 매달린 쪽지가 없어요. 첫 번째 쪽지를 매달아 보세요.</div>
+  <details id="all"><summary>쪽지 모두 펼쳐 보기</summary><div class="board" id="board"></div></details>
+  <footer>한 사람당 쪽지 한 장을 매달 수 있고, 언제든 다시 열어 고칠 수 있어요. 보드 주인은 쪽지를 정리할 수 있어요.</footer>
+ </div>
+</section>
+
+<div class="ov" id="ovWrite" role="dialog" aria-modal="true" aria-labelledby="wt">
+ <form class="sheet" id="form">
+  <h2 id="wt">쪽지 매달기</h2>
+  <label for="fMsg">메시지</label>
+  <textarea id="fMsg" maxlength="300" required placeholder="올 한 해 고마웠어! 내년에도 잘 부탁해 :)"></textarea>
+  <div class="len" id="len">0 / 300</div>
+  <label for="fFrom">보내는 사람</label>
+  <input id="fFrom" maxlength="20" required placeholder="닉네임">
+  <label>쪽지 색</label><div class="pick" id="pickC"></div>
+  <label>스티커</label><div class="pick" id="pickS"></div>
+  <div class="err" id="err"></div>
+  <div class="row"><button type="button" class="btn del" id="delMine" hidden>내 쪽지 떼기</button><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="save">매달기</button></div>
+ </form>
+</div>
+<div class="ov" id="ovView" role="dialog" aria-modal="true">
+ <div class="sheet" id="viewBox"><div class="vmsg" id="vMsg"></div><div class="vfrom" id="vFrom"></div>
+  <div class="row"><button type="button" class="btn del" id="vDel" hidden>쪽지 떼기</button><button type="button" class="btn" id="vEdit" hidden>고치기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>
+</div>
+<div class="ov" id="ovName" role="dialog" aria-modal="true" aria-labelledby="nt">
+ <form class="sheet" id="nameForm"><h2 id="nt">받는 사람 바꾸기</h2><label for="fTo">To.</label><input id="fTo" maxlength="24" required>
+  <div class="row"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div></form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=[['c0','#fffaf0'],['c1','#ffe3df'],['c2','#e2f2e6'],['c3','#e4eefb']];
+const STK=['s0','s1','s2','s3'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* sky: stars, sleigh with Santa and reindeer */
+$('stars').innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%90}%;opacity:${.3+(i%5)*.12}"></i>`).join('');
+const SLEIGH=`<g opacity=".9">${[0,1,2,3,4,5].map(i=>`<circle cx="${250+i*9}" cy="${60+(i%2)*6}" r="${2.6-i*.35}" fill="#f0c35a" opacity="${.9-i*.14}"/>`).join('')}</g>
+ <path d="M60 36 Q120 46 160 54 M95 34 Q140 44 160 50" stroke="#e8d3b5" stroke-width="1.5" fill="none"/>
+ <use href="#deer" x="0" y="16" width="70" height="50"/><circle class="nose" cx="5.6" cy="33.5" r="4.5" fill="#ff2b2b"/><circle cx="5.6" cy="33.5" r="9" fill="#ff4d4d" opacity=".25"/>
+ <use href="#deer" x="70" y="12" width="70" height="50"/>
+ <path d="M160 78 Q200 86 250 80 Q262 78 262 70" stroke="#f0c35a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M170 74 L176 82 M240 74 L236 82" stroke="#f0c35a" stroke-width="3"/>
+ <path d="M158 48 Q162 74 182 76 L240 76 Q254 76 254 60 L252 40 Q236 50 220 48 L186 48 Q170 50 158 48Z" fill="#c8262f"/>
+ <path d="M158 48 Q170 50 186 48 L220 48 Q236 50 252 40" stroke="#f0c35a" stroke-width="3" fill="none"/>
+ <ellipse cx="236" cy="34" rx="18" ry="16" fill="#8a5a36"/><path d="M226 22 q10 -8 20 0" stroke="#5e3a1a" stroke-width="3" fill="none"/>
+ <rect x="196" y="28" width="30" height="24" rx="10" fill="#d42a33"/><rect x="196" y="44" width="30" height="5" fill="#1b1b1b"/>
+ <path d="M196 36 Q180 40 170 30" stroke="#d42a33" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="169" cy="29" r="4" fill="#fff"/>
+ <circle cx="208" cy="18" r="9" fill="#f6cfae"/><path d="M199 20 Q200 34 210 32 Q216 30 216 21 Q208 26 199 20Z" fill="#fff"/><circle cx="203" cy="16" r="1.2" fill="#333"/>
+ <path d="M198 13 Q206 -2 224 6 L218 12 Z" fill="#d42a33"/><rect x="196" y="10" width="22" height="5" rx="2.5" fill="#fff"/><circle cx="225" cy="7" r="3.5" fill="#fff"/>`;
+document.querySelectorAll('.sleigh svg').forEach(s=>s.innerHTML=SLEIGH);
+
+/* tree lights */
+const bc=['#ff5a5f','#ffd166','#7bdff2','#9be564','#ff9ff3'];
+$('lights').innerHTML=[[140,150,262,148,180],[104,250,300,246,290],[60,380,342,372,430]].flatMap(([x1,y1,x2,y2,cy],r)=>Array.from({length:7+r*3},(_,i)=>{const t=(i+.5)/(7+r*3),x=x1+(x2-x1)*t,y=(1-t)**2*y1+2*(1-t)*t*cy+t*t*y2;
+ return `<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="4.5" fill="${bc[(i+r)%5]}"/>`})).join('');
+
+/* snow */
+const cv=$('snow'),cx=cv.getContext('2d');let flakes=[];
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight;flakes=Array.from({length:Math.min(100,innerWidth/11)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.6,s:.3+Math.random()*.9,d:Math.random()*6}))};
+const tick=t=>{cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.85)';
+ for(const f of flakes){f.y+=f.s;f.x+=Math.sin(t/1400+f.d)*.4;if(f.y>cv.height+4){f.y=-4;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+ requestAnimationFrame(tick)};
+if(!reduce){size();addEventListener('resize',size);requestAnimationFrame(tick)}
+
+/* slots on the tree: rows inside the triangle, in a fixed shuffled order so early notes spread out */
+const SLOTS=[];
+for(let k=1;k<=9;k++){const y=70+k*38,hw=185*(y-40)/400*.82;for(let j=0;j<k;j++){const x=200+(k===1?0:-hw+2*hw*j/(k-1));SLOTS.push([x/4,y/5])}}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=SLOTS.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[SLOTS[i],SLOTS[j]]=[SLOTS[j],SLOTS[i]]}
+
+/* state */
+let db=null,user=null,me=null,owner=false,notes=[],toName='우리 모두에게',pick={c:'c0',s:'s0'},viewing=null,live=false,ready=false,seen=null;
+const SAMPLE=[
+ {id:'x1',from:'눈사람',msg:'올해도 정말 고마웠어!\n내년엔 더 자주 보자.',c:'c0',s:'s0',at:1},
+ {id:'x2',from:'루돌프',msg:'새해 복 많이 받고\n하는 일 다 잘 되길 바랄게.',c:'c2',s:'s1',at:2},
+ {id:'x3',from:'산타',msg:'메리 크리스마스! 따뜻한 연말 보내.',c:'c1',s:'s3',at:3}];
+const rot=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return ((Math.abs(h)%9)-4)*1.6};
+const okC=c=>COLORS.some(x=>x[0]===c)?c:'c0',okS=s=>STK.includes(s)?s:'s0';
+const tag=(n,pos)=>`<button class="tag${n.id===me?' mine':''}${seen&&!seen.has(n.id)?' new':''}" type="button" data-id="${esc(n.id)}" aria-label="${esc(n.from)}의 쪽지" style="--r:${rot(n.id)}deg${pos?`;left:${pos[0]}%;top:${pos[1]}%`:''}"><span class="str"></span><span class="pp ${okC(n.c)}"><svg><use href="#${okS(n.s)}"/></svg>${esc(n.from)}</span></button>`;
+
+const render=()=>{
+ const list=live?notes:SAMPLE;
+ const tree=$('tree');tree.querySelectorAll('.tag').forEach(t=>t.remove());
+ tree.insertAdjacentHTML('beforeend',list.slice(0,SLOTS.length).map((n,i)=>tag(n,SLOTS[i])).join(''));
+ const extra=list.slice(SLOTS.length);$('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
+ $('board').innerHTML=list.map(n=>`<button class="card ${okC(n.c)}" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
+ $('empty').hidden=list.length>0;
+ $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):(ready&&!db?'예시 쪽지예요. 이 보기에서는 저장할 수 없어요.':'쪽지를 불러오는 중…');
+ $('toName').textContent=toName;
+ $('writeBtn').textContent=notes.some(n=>n.id===me)?'내 쪽지 고치기':'쪽지 매달기';
+ if(live)seen=new Set(notes.map(n=>n.id));
+};
+
+/* overlays */
+const open=id=>{$(id).classList.add('on');setTimeout(()=>$(id).querySelector('textarea,input,button.pri')?.focus(),30)};
+const close=()=>document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',close));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const toast=t=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)};
+
+const drawPicks=()=>{
+ $('pickC').innerHTML=COLORS.map(([k,v],i)=>`<button type="button" data-c="${k}" aria-label="쪽지 색 ${i+1}" aria-pressed="${pick.c===k}" style="background:${v}"></button>`).join('');
+ $('pickS').innerHTML=STK.map((k,i)=>`<button type="button" data-s="${k}" aria-label="${['오너먼트','별','눈꽃','선물'][i]}" aria-pressed="${pick.s===k}"><svg><use href="#${k}"/></svg></button>`).join('');
+};
+$('pickC').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pick.c=b.dataset.c;drawPicks()}});
+$('pickS').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pick.s=b.dataset.s;drawPicks()}});
+$('fMsg').addEventListener('input',()=>$('len').textContent=`${$('fMsg').value.length} / 300`);
+
+const openWrite=()=>{
+ const mine=notes.find(n=>n.id===me);
+ let draft={};try{draft=JSON.parse(localStorage.getItem('rp-draft')||'{}')}catch{}
+ $('fMsg').value=mine?.msg??draft.msg??'';$('fFrom').value=mine?.from??draft.from??'';
+ pick={c:mine?.c||'c0',s:mine?.s||'s0'};drawPicks();
+ $('len').textContent=`${$('fMsg').value.length} / 300`;$('err').textContent='';
+ $('delMine').hidden=!mine;$('wt').textContent=mine?'내 쪽지 고치기':'쪽지 매달기';
+ if(!db||!me)$('err').textContent='로그인한 상태에서만 쪽지를 매달 수 있어요.';
+ open('ovWrite');
+};
+$('writeBtn').addEventListener('click',openWrite);
+$('form').addEventListener('input',()=>{try{localStorage.setItem('rp-draft',JSON.stringify({msg:$('fMsg').value,from:$('fFrom').value}))}catch{}});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const msg=$('fMsg').value.trim(),from=$('fFrom').value.trim();
+ if(!msg||!from){$('err').textContent='메시지와 닉네임을 모두 적어 주세요.';return}
+ if(!db||!me){$('err').textContent='로그인한 상태에서만 쪽지를 매달 수 있어요.';return}
+ $('save').disabled=true;
+ try{const old=notes.find(n=>n.id===me);
+  await db.doc('notes/'+me).set({msg,from,c:pick.c,s:pick.s,at:old?.at||Date.now(),edited:Date.now()});
+  try{localStorage.removeItem('rp-draft')}catch{}
+  close();toast(old?'쪽지를 고쳤어요':'트리에 쪽지를 매달았어요!');
+ }catch{$('err').textContent='저장하지 못했어요. 이 보드에 쓸 권한이 없을 수 있어요.'}
+ $('save').disabled=false;
+});
+const removeNote=async id=>{try{await db.doc('notes/'+id).delete();close();toast('쪽지를 뗐어요')}catch{toast('쪽지를 떼지 못했어요')}};
+$('delMine').addEventListener('click',()=>removeNote(me));
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.tag,.card');if(!b)return;
+ const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
+ $('viewBox').style.background=COLORS.find(x=>x[0]===n.c)?.[1]||'#fffaf0';
+ $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
+ $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&(owner||n.id===me));
+ open('ovView');
+});
+$('vEdit').addEventListener('click',()=>{close();openWrite()});
+$('vDel').addEventListener('click',()=>viewing&&removeNote(viewing.id));
+
+$('toName').addEventListener('click',()=>{if(!owner)return;$('fTo').value=toName;open('ovName')});
+$('nameForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('fTo').value.trim();if(!v)return;
+ try{await db.doc('board/meta').set({to:v});close()}catch{toast('저장하지 못했어요')}});
+
+render();
+
+/* live data */
+(async()=>{
+ const timer=setTimeout(()=>{ready=true;render()},10000);
+ try{
+  [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(user){try{me=await user.id()}catch{}try{owner=await user.isOwner()}catch{}}
+  if(owner){$('toName').disabled=false;$('toName').classList.add('edit');$('toName').title='받는 사람 바꾸기'}
+  if(!db){clearTimeout(timer);ready=true;render();return}
+  db.collection('notes').onSnapshot(snap=>{clearTimeout(timer);live=true;ready=true;
+   notes=snap.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n.msg).sort((a,b)=>(a.at||0)-(b.at||0));render()},
+   ()=>{clearTimeout(timer);ready=true;db=null;render()});
+  db.doc('board/meta').onSnapshot(s=>{if(s.exists&&s.data().to){toName=String(s.data().to);render()}},()=>{});
+ }catch{clearTimeout(timer);ready=true;render()}
+})();
+}
+</script>
+</body>
+</html>
