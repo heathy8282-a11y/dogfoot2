@@ -17,6 +17,9 @@ const idOf = async (token) => {
   return [...new Uint8Array(hash)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 };
 
+const percent = (v) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(100, Math.max(0, v)) * 10) / 10 : null;
+
 const tokenOf = (request) => {
   const t = request.headers.get('x-note-token') || '';
   return /^[A-Za-z0-9_-]{20,100}$/.test(t) ? t : null;
@@ -70,7 +73,27 @@ export async function onRequest({ request, env }) {
       s: STICKERS.includes(body.s) ? body.s : 's0',
       at: old?.at || Date.now(),
       edited: Date.now(),
+      x: old?.x,
+      y: old?.y,
     };
+    await kv.put(key, JSON.stringify(note));
+    return json({ note: { id, ...note } });
+  }
+
+  // PATCH moves the writer's own note: x and y are percentages of the tree box.
+  if (request.method === 'PATCH') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'bad-request' }, 400);
+    }
+    const x = percent(body?.x);
+    const y = percent(body?.y);
+    if (x === null || y === null) return json({ error: 'bad-position' }, 400);
+    const old = await kv.get(key, 'json');
+    if (!old) return json({ error: 'not-found' }, 404);
+    const note = { ...old, x, y };
     await kv.put(key, JSON.stringify(note));
     return json({ note: { id, ...note } });
   }

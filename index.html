@@ -53,6 +53,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tag .orn{display:block;width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 .tag.mine .orn{filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold))}
 .tag.new .orn{animation:pop .6s ease-out}
+.tree .tag.mine{cursor:grab;touch-action:none}
+.tag.dragging{z-index:3;cursor:grabbing;animation:none}
+.tag.dragging .orn{transform:scale(1.15)}
+.hint{color:var(--gold);font-size:14px;margin-top:2px}
 @keyframes pop{from{transform:scale(.2)}}
 .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:0 max(5vw,16px) 20px;max-width:900px;margin:0 auto;position:relative;z-index:5}
 .pile .tag{position:relative;transform:rotate(var(--r));width:52px}
@@ -129,6 +133,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
  <p class="sub">메리 크리스마스, 그리고 새해 복 많이 받으세요. 트리에 마음을 담은 쪽지를 하나 매달아 주세요.</p>
  <button class="cta" id="writeBtn" type="button">쪽지 매달기</button>
  <div class="count" id="count">쪽지를 불러오는 중…</div>
+ <div class="hint" id="hint" hidden>금빛으로 반짝이는 내 장식을 끌어서 자리를 옮길 수 있어요.</div>
 </header>
 <div class="stage">
  <div class="tree" id="tree">
@@ -236,11 +241,20 @@ const rot=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;re
 const okS=s=>STK.includes(s)?s:'s0';
 const tag=(n,pos)=>`<button class="tag${n.id===me?' mine':''}${seen&&!seen.has(n.id)?' new':''}" type="button" data-id="${esc(n.id)}" aria-label="${esc(n.from)}의 쪽지" style="--r:${rot(n.id)}deg${pos?`;left:${pos[0]}%;top:${pos[1]}%`:''}"><span class="str"></span><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><use href="#${okS(n.s)}"/></svg></button>`;
 
+/* a note with a saved spot (x, y in % of the tree box) hangs there; the rest fill SLOTS in order, then the pile */
+const hasPos=n=>Number.isFinite(n.x)&&Number.isFinite(n.y);
+/* keep a spot inside the green triangle (tree SVG units are 400 x 500, as in SLOTS) */
+const inTree=(px,py)=>{const y=Math.min(412,Math.max(70,py*5)),hw=185*(y-40)/400*.88,x=Math.min(200+hw,Math.max(200-hw,px*4));return [Math.round(x/4*10)/10,Math.round(y/5*10)/10]};
+let drag=null;
 const render=()=>{
+ if(drag){drag.later=true;return}
  const list=live?notes:SAMPLE;
  const tree=$('tree');tree.querySelectorAll('.tag').forEach(t=>t.remove());
- tree.insertAdjacentHTML('beforeend',list.slice(0,SLOTS.length).map((n,i)=>tag(n,SLOTS[i])).join(''));
- const extra=list.slice(SLOTS.length);$('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
+ const hung=[],extra=[];let si=0;
+ for(const n of list){const p=hasPos(n)?inTree(n.x,n.y):si<SLOTS.length?SLOTS[si++]:null;if(p)hung.push(tag(n,p));else extra.push(n)}
+ tree.insertAdjacentHTML('beforeend',hung.join(''));
+ $('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
+ $('hint').hidden=!(live&&tree.querySelector('.tag.mine'));
  $('board').innerHTML=list.map(n=>`<button class="card" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
  $('empty').hidden=list.length>0;
  $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
@@ -295,8 +309,10 @@ const removeNote=async()=>{try{const r=await fetch(API,{method:'DELETE',headers:
  pending={note:null,until:Date.now()+90000};notes=notes.filter(n=>n.id!==me);render();close();toast('쪽지를 뗐어요')}catch{toast('쪽지를 떼지 못했어요')}};
 $('delMine').addEventListener('click',removeNote);
 
+let dropAt=0;
 document.addEventListener('click',e=>{
  const b=e.target.closest('.tag,.card');if(!b)return;
+ if(Date.now()-dropAt<400)return; /* the click that ends a drag should not open the note */
  const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
  $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
  $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&n.id===me);
@@ -304,6 +320,48 @@ document.addEventListener('click',e=>{
 });
 $('vEdit').addEventListener('click',()=>{close();openWrite()});
 $('vDel').addEventListener('click',removeNote);
+
+/* drag my own ornament to a new spot on the tree (mouse, touch or arrow keys); the spot is saved for everyone */
+const savePos=async(x,y,refocus)=>{
+ const old=notes.find(n=>n.id===me);if(!old)return;
+ const moved={...old,x,y};
+ const put=n=>{notes=notes.map(o=>o.id===me?n:o);pending={note:n,until:Date.now()+90000};render();if(refocus)$('tree').querySelector('.tag.mine')?.focus()};
+ put(moved);
+ try{const r=await fetch(API,{method:'PATCH',headers:{'content-type':'application/json','x-note-token':token},body:JSON.stringify({x,y})});
+  if(!r.ok)throw 0;put((await r.json()).note);
+ }catch{put(old);toast('자리를 저장하지 못했어요')}
+};
+const treeBox=$('tree');
+treeBox.addEventListener('pointerdown',e=>{
+ const t=e.target.closest('.tag.mine');if(!t||!live||e.button>0)return;
+ const r=treeBox.getBoundingClientRect();
+ drag={t,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,later:false,
+  ox:e.clientX-r.left-parseFloat(t.style.left)/100*r.width,oy:e.clientY-r.top-parseFloat(t.style.top)/100*r.height};
+ t.setPointerCapture(e.pointerId);
+});
+treeBox.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.on){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;drag.on=true;drag.t.classList.add('dragging')}
+ const r=treeBox.getBoundingClientRect();
+ [drag.x,drag.y]=inTree((e.clientX-r.left-drag.ox)/r.width*100,(e.clientY-r.top-drag.oy)/r.height*100);
+ drag.t.style.left=drag.x+'%';drag.t.style.top=drag.y+'%';
+});
+const endDrag=e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;d.t.classList.remove('dragging');
+ if(d.on)dropAt=Date.now();
+ if(d.on&&e.type==='pointerup')savePos(d.x,d.y);else if(d.on||d.later)render();
+};
+treeBox.addEventListener('pointerup',endDrag);
+treeBox.addEventListener('pointercancel',endDrag);
+let keyTimer=0;
+treeBox.addEventListener('keydown',e=>{
+ const t=e.target.closest('.tag.mine'),step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!t||!live||!step)return;e.preventDefault();
+ const [x,y]=inTree(parseFloat(t.style.left)+step[0],parseFloat(t.style.top)+step[1]);
+ t.style.left=x+'%';t.style.top=y+'%';
+ clearTimeout(keyTimer);keyTimer=setTimeout(()=>savePos(x,y,true),600);
+});
 
 render();
 
