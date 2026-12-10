@@ -84,6 +84,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .card .from{font:21px var(--hand);text-align:right;margin-top:8px;color:#6b4b3e}
 .empty{text-align:center;color:var(--mute);padding:24px 16px;font-size:17px}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
+.linkbtn{display:inline-block;background:none;border:0;padding:10px 8px;min-height:44px;color:var(--mute);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sheet .note{font-size:14px;color:#6b5a4e;margin:6px 0 0}
 .ov{position:fixed;inset:0;background:rgba(5,14,24,.72);display:none;place-items:center;z-index:10;padding:16px}
 .ov.on{display:grid}
 .sheet{background:var(--paper);color:#2a2320;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -167,7 +169,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
  <div class="in">
   <div id="pileWrap" hidden><p class="ptitle">트리에 다 못 매단 쪽지들</p><div class="pile" id="pile"></div></div>
   <div class="empty" id="empty" hidden>아직 매달린 쪽지가 없어요. 첫 번째 쪽지를 매달아 보세요.</div>
-  <footer>한 사람당 쪽지 한 장을 매달 수 있고, 쪽지를 쓴 기기와 브라우저에서 언제든 다시 열어 고칠 수 있어요.</footer>
+  <footer>한 사람당 쪽지 한 장을 매달 수 있고, 쪽지를 쓴 기기와 브라우저에서 언제든 다시 열어 고칠 수 있어요.<br><button type="button" class="linkbtn" id="adminBtn">주인 메뉴</button></footer>
  </div>
 </section>
 <div class="drawer" id="drawer" hidden>
@@ -191,6 +193,20 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 <div class="ov" id="ovView" role="dialog" aria-modal="true">
  <div class="sheet" id="viewBox"><div class="vmsg" id="vMsg"></div><div class="vfrom" id="vFrom"></div>
   <div class="row"><button type="button" class="btn del" id="vDel" hidden>쪽지 떼기</button><button type="button" class="btn" id="vEdit" hidden>고치기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>
+</div>
+<div class="ov" id="ovAdmin" role="dialog" aria-modal="true" aria-labelledby="at">
+ <form class="sheet" id="adminForm"><h2 id="at">주인 메뉴</h2>
+  <div id="adminOff"><label for="fKey">비밀번호</label><input id="fKey" type="password" autocomplete="current-password" required>
+   <p class="note">주인 비밀번호를 넣으면 이 기기에서 아무 쪽지나 뗄 수 있고, 받는 사람 이름을 바꿀 수 있어요.</p></div>
+  <p id="adminOn" class="note" hidden>주인 모드가 켜져 있어요. 쪽지를 열면 "쪽지 떼기"가 보이고, 위쪽 받는 사람 이름을 눌러 바꿀 수 있어요.</p>
+  <div class="err" id="adminErr"></div>
+  <div class="row"><button type="button" class="btn del" id="adminLogout" hidden>주인 모드 끄기</button><button type="button" class="btn" data-close>닫기</button><button class="btn pri" id="adminGo">확인</button></div>
+ </form>
+</div>
+<div class="ov" id="ovName" role="dialog" aria-modal="true" aria-labelledby="nt">
+ <form class="sheet" id="nameForm"><h2 id="nt">받는 사람 바꾸기</h2><label for="fTo">To.</label><input id="fTo" maxlength="24" required>
+  <div class="err" id="nameErr"></div>
+  <div class="row"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div></form>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -251,6 +267,9 @@ let token='';try{token=localStorage.getItem('rp-token')||''}catch{}
 if(!/^[A-Za-z0-9_-]{20,100}$/.test(token)){token=newToken();try{localStorage.setItem('rp-token',token)}catch{}}
 const idOf=async t=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('')};
 let me=null,notes=[],toName='우리 모두에게',pick={s:'s1'},viewing=null,live=false,status='loading',seen=null,pending=null;
+/* owner mode: the owner's password is kept on this device only; gone = notes the owner just removed, hidden until storage catches up */
+let adminKey='',isAdmin=false,toUntil=0;const gone=new Map();
+try{adminKey=localStorage.getItem('rp-admin')||''}catch{}
 const byAt=(a,b)=>(a.at||0)-(b.at||0);
 const SAMPLE=[
  {id:'x1',from:'눈사람',msg:'올해도 정말 고마웠어!\n내년엔 더 자주 보자.',s:'s0',at:1},
@@ -279,6 +298,7 @@ const render=()=>{
  $('drawer').hidden=!list.length;$('dcount').textContent=list.length?`(${list.length})`:'';
  $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
  $('toName').textContent=toName;
+ $('toName').disabled=!isAdmin;$('toName').classList.toggle('edit',isAdmin);$('toName').title=isAdmin?'받는 사람 바꾸기':'';
  $('writeBtn').textContent=notes.some(n=>n.id===me)?'내 쪽지 고치기':'쪽지 매달기';
  if(live)seen=new Set(notes.map(n=>n.id));
 };
@@ -338,11 +358,32 @@ document.addEventListener('click',e=>{
  if(Date.now()-dropAt<400)return; /* the click that ends a drag should not open the note */
  const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
  $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
- $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&n.id===me);
+ $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&(n.id===me||isAdmin));
  open('ovView');
 });
 $('vEdit').addEventListener('click',()=>{close();openWrite()});
-$('vDel').addEventListener('click',removeNote);
+$('vDel').addEventListener('click',()=>{if(!viewing)return;if(viewing.id===me)removeNote();else adminDelete(viewing)});
+
+/* owner menu */
+const adminCall=async body=>{const r=await fetch(API+'?action=admin',{method:'POST',headers:{'content-type':'application/json','x-admin-key':adminKey},body:JSON.stringify(body)});
+ if(!r.ok)throw r.status;return r.json()};
+const showAdmin=()=>{$('adminOff').hidden=isAdmin;$('adminOn').hidden=!isAdmin;$('adminLogout').hidden=!isAdmin;$('adminGo').hidden=isAdmin;$('fKey').required=!isAdmin;$('adminErr').textContent='';$('fKey').value=''};
+$('adminBtn').addEventListener('click',()=>{showAdmin();open('ovAdmin')});
+$('adminForm').addEventListener('submit',async e=>{e.preventDefault();if(isAdmin)return;
+ adminKey=$('fKey').value;$('adminGo').disabled=true;
+ try{await adminCall({op:'check'});isAdmin=true;try{localStorage.setItem('rp-admin',adminKey)}catch{}close();render();toast('주인 모드가 켜졌어요')}
+ catch(code){adminKey='';$('adminErr').textContent=code===401?'비밀번호가 맞지 않아요.':'확인하지 못했어요. 잠시 후 다시 시도해 주세요.'}
+ $('adminGo').disabled=false});
+$('adminLogout').addEventListener('click',()=>{isAdmin=false;adminKey='';try{localStorage.removeItem('rp-admin')}catch{}close();render();toast('주인 모드를 껐어요')});
+const adminDelete=async n=>{
+ if(!confirm(`${n.from}의 쪽지를 뗄까요? 되돌릴 수 없어요.`))return;
+ try{await adminCall({op:'delete',id:n.id});gone.set(n.id,Date.now()+90000);notes=notes.filter(o=>o.id!==n.id);render();close();toast('쪽지를 뗐어요')}
+ catch(code){toast(code===401?'주인 비밀번호가 바뀌었어요. 다시 들어와 주세요.':'쪽지를 떼지 못했어요')}};
+$('toName').addEventListener('click',()=>{if(!isAdmin)return;$('fTo').value=toName;$('nameErr').textContent='';open('ovName')});
+$('nameForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('fTo').value.trim();if(!v)return;
+ try{const d=await adminCall({op:'to',to:v});toName=d.to;toUntil=Date.now()+90000;render();close();toast('받는 사람을 바꿨어요')}
+ catch{$('nameErr').textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}});
+if(adminKey)adminCall({op:'check'}).then(()=>{isAdmin=true;render()},code=>{if(code===401){adminKey='';try{localStorage.removeItem('rp-admin')}catch{}}});
 
 /* drag my own ornament to a new spot on the tree (mouse, touch or arrow keys); the spot is saved for everyone */
 const savePos=async(x,y,refocus)=>{
@@ -394,7 +435,10 @@ const load=async()=>{
  try{const r=await fetch(API,{cache:'no-store'});
   if(r.status===503){if(!live){status='nostore';render()}return}
   if(!r.ok)throw 0;
-  let list=(await r.json()).notes.filter(n=>n&&n.msg);
+  const data=await r.json();
+  if(data.to&&Date.now()>toUntil)toName=String(data.to);
+  for(const [id,until] of gone)if(Date.now()>until)gone.delete(id);
+  let list=data.notes.filter(n=>n&&n.msg&&!gone.has(n.id));
   if(pending&&Date.now()<pending.until){list=list.filter(n=>n.id!==me);if(pending.note)list.push(pending.note);list.sort(byAt)}
   notes=list;live=true;status='ok';render();
  }catch{if(!live){status='fail';render()}}

@@ -73,11 +73,64 @@ const forgetNotes = async () => {
   } catch {}
 };
 
+// The board owner proves who they are with ADMIN_KEY, a secret set in the Cloudflare dashboard.
+// Both sides are hashed first so the comparison takes the same time whatever the guess.
+const sameSecret = async (given, expected) => {
+  if (!given || !expected) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(given)),
+    crypto.subtle.digest('SHA-256', enc.encode(expected)),
+  ]);
+  const x = new Uint8Array(a);
+  const y = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+};
+
+const readBody = async (request) => {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+};
+
+const handleAdmin = async (request, env, kv) => {
+  if (!(await sameSecret(request.headers.get('x-admin-key') || '', env.ADMIN_KEY || ''))) {
+    return json({ error: env.ADMIN_KEY ? 'not-admin' : 'no-admin-key-set' }, 401);
+  }
+  const body = await readBody(request);
+  if (!body) return json({ error: 'bad-request' }, 400);
+  if (body.op === 'check') return json({ ok: true });
+  if (body.op === 'delete') {
+    const id = String(body.id || '');
+    if (!/^[0-9a-f]{16}$/.test(id)) return json({ error: 'bad-id' }, 400);
+    await kv.delete('note:' + id);
+    await forgetNotes();
+    return json({ ok: true });
+  }
+  if (body.op === 'to') {
+    const to = String(body.to ?? '').trim().slice(0, 24);
+    if (!to) return json({ error: 'empty' }, 400);
+    await kv.put('meta', JSON.stringify({ to }));
+    return json({ to });
+  }
+  return json({ error: 'unknown-op' }, 400);
+};
+
 export async function onRequest({ request, env }) {
   const kv = env.NOTES;
   if (!kv) return json({ error: 'no-storage' }, 503);
 
-  if (request.method === 'GET') return json({ notes: await cachedNotes(kv) });
+  if (request.method === 'GET') {
+    const [notes, meta] = await Promise.all([cachedNotes(kv), kv.get('meta', 'json')]);
+    return json({ notes, to: meta?.to || null });
+  }
+
+  const action = new URL(request.url).searchParams.get('action');
+  if (request.method === 'POST' && action === 'admin') return handleAdmin(request, env, kv);
 
   const token = tokenOf(request);
   if (!token) return json({ error: 'no-token' }, 401);
