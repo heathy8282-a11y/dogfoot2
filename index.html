@@ -123,7 +123,9 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
 @media(max-width:600px){header{padding-top:20px}.kick{font-size:15px}.sub{font-size:15px;margin-bottom:12px}.cta{font-size:18px;padding:10px 24px;min-height:44px}.count{margin-top:8px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
-@media(prefers-reduced-motion:reduce){#snow{display:none}.musicbtn[aria-pressed=true] svg{animation:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}.drawer,.dtab .arr{transition:none}}
+#lights .bulb{animation:twinkle var(--d,1.6s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes twinkle{from{opacity:1}to{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}#lights .bulb{animation:none}.musicbtn[aria-pressed=true] svg{animation:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}.drawer,.dtab .arr{transition:none}}
 </style>
 </head>
 <body>
@@ -309,7 +311,9 @@ document.addEventListener('visibilitychange',()=>{ /* pause with the tab, carry 
 /* tree lights */
 const bc=['#ff5a5f','#ffd166','#7bdff2','#9be564','#ff9ff3'];
 $('lights').innerHTML=[[140,150,262,148,180],[104,250,300,246,290],[60,380,342,372,430]].flatMap(([x1,y1,x2,y2,cy],r)=>Array.from({length:7+r*3},(_,i)=>{const t=(i+.5)/(7+r*3),x=x1+(x2-x1)*t,y=(1-t)**2*y1+2*(1-t)*t*cy+t*t*y2;
- return `<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="4.5" fill="${bc[(i+r)%5]}"/>`})).join('');
+ /* each bulb twinkles at its own pace and starting point, with a soft glow around it */
+ const cx=x.toFixed(1),cy=(y+5).toFixed(1),c=bc[(i+r)%5],d=(1.2+((i*7+r*3)%5)*.25).toFixed(2),dl=(-((i*13+r*5)%10)*.17).toFixed(2);
+ return `<g class="bulb" style="--d:${d}s;--dl:${dl}s"><circle cx="${cx}" cy="${cy}" r="9" fill="${c}" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${c}"/></g>`})).join('');
 
 /* snow */
 const cv=$('snow'),cx=cv.getContext('2d');let flakes=[];
