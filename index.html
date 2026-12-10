@@ -44,6 +44,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .count{margin-top:12px;color:var(--mute);font-size:15px;min-height:1.6em}
 .stage{position:relative;z-index:5}
 .tree{position:relative;width:min(760px,96vw);aspect-ratio:400/500;margin:0 auto}
+/* on phones, fit the whole tree under the header on one screen: --head is the header height, set by script; the tree is 4:5 so width = height x .8 */
+@media(max-width:600px){.tree{width:min(96vw,max(200px,(100vh - var(--head,300px) - 24px)*.8))}}
+@supports(height:100svh){@media(max-width:600px){.tree{width:min(96vw,max(200px,(100svh - var(--head,300px) - 24px)*.8))}}}
 .tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hill{height:70px;margin-top:-60px;background:radial-gradient(120% 140px at 50% 100%,#f4f8fb 60%,transparent 61%);position:relative;z-index:4}
 .tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(30px,8%,58px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
@@ -93,7 +96,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .vmsg{font:28px/1.4 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
 .vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
-@media(max-width:600px){header{padding-top:36px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
+@media(max-width:600px){header{padding-top:20px}.kick{font-size:15px}.sub{font-size:15px;margin-bottom:12px}.cta{font-size:18px;padding:10px 24px;min-height:44px}.count{margin-top:8px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
 </style>
 </head>
@@ -188,6 +191,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const STK=['s1','s0','s2','s3','s4','s5'];
 const SNAME={s0:'방울',s1:'별',s2:'지팡이',s3:'쿠키',s4:'양말',s5:'사탕'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* keep --head equal to the header height so the tree can size itself to the rest of the screen */
+const head=document.querySelector('header');
+const setHead=()=>document.documentElement.style.setProperty('--head',head.offsetHeight+'px');
+setHead();if(window.ResizeObserver)new ResizeObserver(setHead).observe(head);
 
 /* sky: stars, sleigh with Santa and reindeer */
 $('stars').innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%90}%;opacity:${.3+(i%5)*.12}"></i>`).join('');
