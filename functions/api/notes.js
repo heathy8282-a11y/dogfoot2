@@ -97,12 +97,17 @@ const readBody = async (request) => {
   }
 };
 
+// Passwords may be Korean, so the key travels in the JSON body (HTTP headers only carry Latin-1),
+// and both sides are trimmed and NFC-normalised (Korean typed on a Mac arrives decomposed).
+const cleanSecret = (s) => String(s ?? '').trim().normalize('NFC');
+
 const handleAdmin = async (request, env, kv) => {
-  if (!(await sameSecret(request.headers.get('x-admin-key') || '', env.ADMIN_KEY || ''))) {
-    return json({ error: env.ADMIN_KEY ? 'not-admin' : 'no-admin-key-set' }, 401);
-  }
   const body = await readBody(request);
   if (!body) return json({ error: 'bad-request' }, 400);
+  const given = cleanSecret(body.key ?? request.headers.get('x-admin-key'));
+  if (!(await sameSecret(given, cleanSecret(env.ADMIN_KEY)))) {
+    return json({ error: env.ADMIN_KEY ? 'not-admin' : 'no-admin-key-set' }, 401);
+  }
   if (body.op === 'check') return json({ ok: true });
   if (body.op === 'delete') {
     const id = String(body.id || '');
