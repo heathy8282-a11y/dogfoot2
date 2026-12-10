@@ -3,7 +3,7 @@
 // A writer is identified by a random secret token kept in their browser; the note id is a hash of it,
 // so only the browser that wrote a note can change or remove it.
 const COLORS = ['c0', 'c1', 'c2', 'c3'];
-const STICKERS = ['s0', 's1', 's2', 's3'];
+const STICKERS = ['s0', 's1', 's2', 's3', 's4', 's5'];
 const MAX_NOTES = 1000;
 
 const json = (data, status = 200) =>

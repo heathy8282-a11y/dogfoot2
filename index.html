@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새해 롤링페이퍼</title>
-<meta name="claude:search" content="크리스마스 분위기의 새해 롤링페이퍼 페이지입니다. 방문한 사람이 닉네임과 메시지, 쪽지 색과 스티커를 골라 커다란 크리스마스 트리에 쪽지를 한 장씩 매달고, 쪽지를 눌러 메시지를 읽습니다. 눈 내리는 밤하늘을 산타 썰매와 루돌프가 날아다닙니다. 연하장, 방명록, 단체 카드와 비슷합니다.">
+<meta name="claude:search" content="크리스마스 분위기의 새해 롤링페이퍼 페이지입니다. 방문한 사람이 닉네임과 메시지를 쓰고 장식 모양(별·방울·지팡이·쿠키·양말·사탕)을 골라 커다란 크리스마스 트리에 쪽지를 한 장씩 매달고, 쪽지를 눌러 메시지를 읽습니다. 눈 내리는 밤하늘을 산타 썰매와 루돌프가 날아다닙니다. 연하장, 방명록, 단체 카드와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
@@ -43,18 +43,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tree{position:relative;width:min(760px,96vw);aspect-ratio:400/500;margin:0 auto}
 .tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hill{height:70px;margin-top:-60px;background:radial-gradient(120% 140px at 50% 100%,#f4f8fb 60%,transparent 61%);position:relative;z-index:4}
-.tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(34px,10.5%,78px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
+.tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(30px,8%,58px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
 .tag:hover,.tag:focus-visible{animation:swing .9s ease-in-out}
 @keyframes swing{30%{transform:translate(-50%,0) rotate(calc(var(--r) + 10deg))}65%{transform:translate(-50%,0) rotate(calc(var(--r) - 7deg))}}
-.tag .str{display:block;width:2px;height:12px;margin:0 auto;background:#f6e2a4}
-.tag .pp{display:block;position:relative;border-radius:4px;padding:16px 4px 6px;color:#2a2320;box-shadow:0 6px 12px rgba(0,0,0,.35);font:15px/1.15 "Nanum Pen Script",cursive;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag .pp svg{position:absolute;top:2px;left:50%;width:16px;height:16px;margin-left:-8px}
-.tag.mine .pp{outline:3px solid var(--gold)}
-.tag.new .pp{animation:pop .6s ease-out}
+.tag .str{display:block;width:2px;height:10px;margin:0 auto;background:#f6e2a4}
+.tag .orn{display:block;width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.tag.mine .orn{filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold))}
+.tag.new .orn{animation:pop .6s ease-out}
 @keyframes pop{from{transform:scale(.2)}}
-.c0{background:var(--paper)}.c1{background:var(--pink)}.c2{background:var(--mint)}.c3{background:var(--blue)}
 .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:0 max(5vw,16px) 20px;max-width:900px;margin:0 auto;position:relative;z-index:5}
-.pile .tag{position:relative;transform:rotate(var(--r));width:78px}
+.pile .tag{position:relative;transform:rotate(var(--r));width:52px}
 .pile .tag:hover{animation:none}
 .below{background:#f4f8fb;color:#22313b;position:relative;z-index:5}
 .below .in{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px}
@@ -63,7 +61,7 @@ details{margin-top:8px}
 summary{font:20px Jua,sans-serif;cursor:pointer;color:var(--red);text-align:center;list-style:none;min-height:44px;padding:10px}
 summary::-webkit-details-marker{display:none}
 .board{columns:240px;column-gap:20px;padding-top:16px}
-.card{break-inside:avoid;margin:0 0 20px;position:relative;color:#2a2320;border-radius:6px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(30,50,70,.18);display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
+.card{background:var(--paper);break-inside:avoid;margin:0 0 20px;position:relative;color:#2a2320;border-radius:6px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(30,50,70,.18);display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
 .card svg{position:absolute;top:-14px;left:50%;width:34px;height:34px;margin-left:-17px}
 .card .msg{font:23px/1.35 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .card .from{font:21px "Nanum Pen Script",cursive;text-align:right;margin-top:8px;color:#6b4b3e}
@@ -88,8 +86,8 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
 .vmsg{font:28px/1.4 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere}
 .vfrom{text-align:right;font:26px "Nanum Pen Script",cursive;color:#6b4b3e;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
-@media(max-width:600px){header{padding-top:36px}.tag .pp{font-size:0;padding:14px 0 4px;min-height:26px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
-@media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .pp{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
+@media(max-width:600px){header{padding-top:36px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
 </style>
 </head>
 <body>
@@ -100,8 +98,10 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
   <linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#1d6a43"/><stop offset=".55" stop-color="#14532f"/><stop offset="1" stop-color="#0c3a20"/></linearGradient>
   <symbol id="s0" viewBox="0 0 40 40"><rect x="17" y="2" width="6" height="6" rx="1" fill="#c9a24a"/><circle cx="20" cy="23" r="15" fill="url(#gb)"/><path d="M7 21q13 6 26 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><circle cx="14" cy="17" r="3" fill="#fff" opacity=".6"/></symbol>
   <symbol id="s1" viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 8 3 13-11-7-11 7 3-13L2 15l13-1z" fill="url(#gg)" stroke="#9a6b14" stroke-width="1.2"/></symbol>
-  <symbol id="s2" viewBox="0 0 40 40"><g stroke="#5b9ad6" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 3v34M5 11l30 18M5 29l30-18"/><path d="M15 6l5 4 5-4M15 34l5-4 5 4M5 17l6-1-2-5M35 23l-6 1 2 5M5 23l6 1-2 5M35 17l-6-1 2-5"/></g></symbol>
-  <symbol id="s3" viewBox="0 0 40 40"><rect x="5" y="15" width="30" height="22" rx="2" fill="#2f7a4c"/><rect x="3" y="10" width="34" height="8" rx="2" fill="#3c9460"/><rect x="17" y="10" width="6" height="27" fill="#d42a33"/><path d="M20 10c-6-9-14-4-8 0M20 10c6-9 14-4 8 0" stroke="#d42a33" stroke-width="3" fill="none"/></symbol>
+  <symbol id="s2" viewBox="0 0 40 40"><path d="M25 37V13a6 6 0 0 0-12 0v3" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M25 37V13a6 6 0 0 0-12 0v3" stroke="#d42a33" stroke-width="6" stroke-dasharray="3.5 3.5" fill="none"/></symbol>
+  <symbol id="s3" viewBox="0 0 40 40"><circle cx="20" cy="9" r="6.5" fill="#b8763a" stroke="#7a4a1e"/><path d="M14 15h12l9 5-2 4-7-3v6l6 9-4 2-8-8-8 8-4-2 6-9v-6l-7 3-2-4z" fill="#b8763a" stroke="#7a4a1e" stroke-linejoin="round"/><path d="M8 21l3 1.5M32 21l-3 1.5M11 35l2-2.5M29 35l-2-2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.5" cy="8" r="1.1" fill="#3a2414"/><circle cx="22.5" cy="8" r="1.1" fill="#3a2414"/><path d="M17.5 11q2.5 2 5 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="19" r="1.5" fill="#d42a33"/><circle cx="20" cy="24" r="1.5" fill="#2f7a4c"/></symbol>
+  <symbol id="s4" viewBox="0 0 40 40"><path d="M13 10h14v15q0 4-4 6l-7 5q-6 3-9-2q-2-4 2-7l4-3z" fill="#d42a33"/><path d="M13 18h14M13 23h14" stroke="#fff" stroke-width="1.5" opacity=".55"/><path d="M6 32q2 4 7 3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="11" y="4" width="18" height="8" rx="3" fill="#fff"/></symbol>
+  <symbol id="s5" viewBox="0 0 40 40"><path d="M11 20L3 13v14zM29 20l8-7v14z" fill="#f0c35a" stroke="#9a6b14" stroke-linejoin="round"/><circle cx="20" cy="20" r="10" fill="#ff7aa8" stroke="#c2477a"/><path d="M20 20a2 2 0 0 1 2 2a4 4 0 0 1-4 4a6 6 0 0 1-6-6a8 8 0 0 1 8-8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="deer" viewBox="0 0 70 50" overflow="visible">
    <g class="legs"><path d="M22 30l-6 12M28 31l-3 13" stroke="#5e3a1a" stroke-width="3.5" stroke-linecap="round"/></g>
    <g class="legs" style="animation-delay:-.25s"><path d="M44 30l6 11M50 29l9 9" stroke="#6e4520" stroke-width="3.5" stroke-linecap="round"/></g>
@@ -161,8 +161,7 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
   <div class="len" id="len">0 / 300</div>
   <label for="fFrom">보내는 사람</label>
   <input id="fFrom" maxlength="20" required placeholder="닉네임">
-  <label>쪽지 색</label><div class="pick" id="pickC"></div>
-  <label>스티커</label><div class="pick" id="pickS"></div>
+  <label>장식 모양</label><div class="pick" id="pickS"></div>
   <div class="err" id="err"></div>
   <div class="row"><button type="button" class="btn del" id="delMine" hidden>내 쪽지 떼기</button><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="save">매달기</button></div>
  </form>
@@ -177,8 +176,9 @@ textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:verti
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLORS=[['c0','#fffaf0'],['c1','#ffe3df'],['c2','#e2f2e6'],['c3','#e4eefb']];
-const STK=['s0','s1','s2','s3'];
+/* ornament shapes, in the order the write form offers them */
+const STK=['s1','s0','s2','s3','s4','s5'];
+const SNAME={s0:'방울',s1:'별',s2:'지팡이',s3:'쿠키',s4:'양말',s5:'사탕'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* sky: stars, sleigh with Santa and reindeer */
@@ -223,22 +223,22 @@ const newToken=()=>{const b=crypto.getRandomValues(new Uint8Array(24));return bt
 let token='';try{token=localStorage.getItem('rp-token')||''}catch{}
 if(!/^[A-Za-z0-9_-]{20,100}$/.test(token)){token=newToken();try{localStorage.setItem('rp-token',token)}catch{}}
 const idOf=async t=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('')};
-let me=null,notes=[],toName='우리 모두에게',pick={c:'c0',s:'s0'},viewing=null,live=false,status='loading',seen=null,pending=null;
+let me=null,notes=[],toName='우리 모두에게',pick={s:'s1'},viewing=null,live=false,status='loading',seen=null,pending=null;
 const byAt=(a,b)=>(a.at||0)-(b.at||0);
 const SAMPLE=[
- {id:'x1',from:'눈사람',msg:'올해도 정말 고마웠어!\n내년엔 더 자주 보자.',c:'c0',s:'s0',at:1},
- {id:'x2',from:'루돌프',msg:'새해 복 많이 받고\n하는 일 다 잘 되길 바랄게.',c:'c2',s:'s1',at:2},
- {id:'x3',from:'산타',msg:'메리 크리스마스! 따뜻한 연말 보내.',c:'c1',s:'s3',at:3}];
+ {id:'x1',from:'눈사람',msg:'올해도 정말 고마웠어!\n내년엔 더 자주 보자.',s:'s0',at:1},
+ {id:'x2',from:'루돌프',msg:'새해 복 많이 받고\n하는 일 다 잘 되길 바랄게.',s:'s1',at:2},
+ {id:'x3',from:'산타',msg:'메리 크리스마스! 따뜻한 연말 보내.',s:'s4',at:3}];
 const rot=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return ((Math.abs(h)%9)-4)*1.6};
-const okC=c=>COLORS.some(x=>x[0]===c)?c:'c0',okS=s=>STK.includes(s)?s:'s0';
-const tag=(n,pos)=>`<button class="tag${n.id===me?' mine':''}${seen&&!seen.has(n.id)?' new':''}" type="button" data-id="${esc(n.id)}" aria-label="${esc(n.from)}의 쪽지" style="--r:${rot(n.id)}deg${pos?`;left:${pos[0]}%;top:${pos[1]}%`:''}"><span class="str"></span><span class="pp ${okC(n.c)}"><svg><use href="#${okS(n.s)}"/></svg>${esc(n.from)}</span></button>`;
+const okS=s=>STK.includes(s)?s:'s0';
+const tag=(n,pos)=>`<button class="tag${n.id===me?' mine':''}${seen&&!seen.has(n.id)?' new':''}" type="button" data-id="${esc(n.id)}" aria-label="${esc(n.from)}의 쪽지" style="--r:${rot(n.id)}deg${pos?`;left:${pos[0]}%;top:${pos[1]}%`:''}"><span class="str"></span><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><use href="#${okS(n.s)}"/></svg></button>`;
 
 const render=()=>{
  const list=live?notes:SAMPLE;
  const tree=$('tree');tree.querySelectorAll('.tag').forEach(t=>t.remove());
  tree.insertAdjacentHTML('beforeend',list.slice(0,SLOTS.length).map((n,i)=>tag(n,SLOTS[i])).join(''));
  const extra=list.slice(SLOTS.length);$('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
- $('board').innerHTML=list.map(n=>`<button class="card ${okC(n.c)}" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
+ $('board').innerHTML=list.map(n=>`<button class="card" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
  $('empty').hidden=list.length>0;
  $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
  $('toName').textContent=toName;
@@ -255,10 +255,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const toast=t=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)};
 
 const drawPicks=()=>{
- $('pickC').innerHTML=COLORS.map(([k,v],i)=>`<button type="button" data-c="${k}" aria-label="쪽지 색 ${i+1}" aria-pressed="${pick.c===k}" style="background:${v}"></button>`).join('');
- $('pickS').innerHTML=STK.map((k,i)=>`<button type="button" data-s="${k}" aria-label="${['오너먼트','별','눈꽃','선물'][i]}" aria-pressed="${pick.s===k}"><svg><use href="#${k}"/></svg></button>`).join('');
+ $('pickS').innerHTML=STK.map(k=>`<button type="button" data-s="${k}" aria-label="${SNAME[k]}" aria-pressed="${pick.s===k}"><svg><use href="#${k}"/></svg></button>`).join('');
 };
-$('pickC').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pick.c=b.dataset.c;drawPicks()}});
 $('pickS').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pick.s=b.dataset.s;drawPicks()}});
 $('fMsg').addEventListener('input',()=>$('len').textContent=`${$('fMsg').value.length} / 300`);
 
@@ -266,7 +264,7 @@ const openWrite=()=>{
  const mine=notes.find(n=>n.id===me);
  let draft={};try{draft=JSON.parse(localStorage.getItem('rp-draft')||'{}')}catch{}
  $('fMsg').value=mine?.msg??draft.msg??'';$('fFrom').value=mine?.from??draft.from??'';
- pick={c:mine?.c||'c0',s:mine?.s||'s0'};drawPicks();
+ pick={s:okS(mine?.s||'s1')};drawPicks();
  $('len').textContent=`${$('fMsg').value.length} / 300`;$('err').textContent='';
  $('delMine').hidden=!mine;$('wt').textContent=mine?'내 쪽지 고치기':'쪽지 매달기';
  if(!live||!me)$('err').textContent='지금은 쪽지를 저장할 수 없어요. 잠시 후 다시 시도해 주세요.';
@@ -281,7 +279,7 @@ $('form').addEventListener('submit',async e=>{
  if(!live||!me){$('err').textContent='지금은 쪽지를 저장할 수 없어요. 잠시 후 다시 시도해 주세요.';return}
  $('save').disabled=true;
  try{const old=notes.find(n=>n.id===me);
-  const r=await fetch(API,{method:'PUT',headers:{'content-type':'application/json','x-note-token':token},body:JSON.stringify({msg,from,c:pick.c,s:pick.s})});
+  const r=await fetch(API,{method:'PUT',headers:{'content-type':'application/json','x-note-token':token},body:JSON.stringify({msg,from,s:pick.s})});
   if(!r.ok)throw r.status;
   const {note}=await r.json();
   pending={note,until:Date.now()+90000};notes=notes.filter(n=>n.id!==me).concat(note).sort(byAt);render();
@@ -297,7 +295,6 @@ $('delMine').addEventListener('click',removeNote);
 document.addEventListener('click',e=>{
  const b=e.target.closest('.tag,.card');if(!b)return;
  const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
- $('viewBox').style.background=COLORS.find(x=>x[0]===n.c)?.[1]||'#fffaf0';
  $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
  $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&n.id===me);
  open('ovView');
