@@ -19,7 +19,7 @@
  --serif:"Gowun Batang","Nanum Myeongjo",serif;--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--hand:"Nanum Pen Script",cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;min-height:100vh;padding-bottom:56px;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .sky{position:absolute;inset:0 0 auto;height:560px;pointer-events:none;overflow:hidden;z-index:4}
 .moon{position:absolute;right:8%;top:40px;width:70px;height:70px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.35)}
@@ -45,8 +45,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .stage{position:relative;z-index:5}
 .tree{position:relative;width:min(760px,96vw);aspect-ratio:400/500;margin:0 auto}
 /* on phones, fit the whole tree under the header on one screen: --head is the header height, set by script; the tree is 4:5 so width = height x .8 */
-@media(max-width:600px){.tree{width:min(96vw,max(200px,(100vh - var(--head,300px) - 24px)*.8))}}
-@supports(height:100svh){@media(max-width:600px){.tree{width:min(96vw,max(200px,(100svh - var(--head,300px) - 24px)*.8))}}}
+@media(max-width:600px){.tree{width:min(96vw,max(180px,(100vh - var(--head,300px) - 68px)*.8))}}
+@supports(height:100svh){@media(max-width:600px){.tree{width:min(96vw,max(180px,(100svh - var(--head,300px) - 68px)*.8))}}}
 .tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hill{height:70px;margin-top:-60px;background:radial-gradient(120% 140px at 50% 100%,#f4f8fb 60%,transparent 61%);position:relative;z-index:4}
 .tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(30px,8%,58px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
@@ -64,19 +64,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:0 max(5vw,16px) 20px;max-width:900px;margin:0 auto;position:relative;z-index:5}
 .pile .tag{position:relative;transform:rotate(var(--r));width:52px}
 .pile .tag:hover{animation:none}
-.below{background:#f4f8fb;color:#22313b;position:relative;z-index:5}
-.below .in{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px}
-.ptitle{text-align:center;font:700 22px var(--serif);color:#2b4a5e;margin:0 0 14px}
-details{margin-top:8px}
-summary{font:700 20px var(--serif);cursor:pointer;color:var(--red);text-align:center;list-style:none;min-height:44px;padding:10px}
-summary::-webkit-details-marker{display:none}
+.below{color:var(--ink);position:relative;z-index:5}
+.below .in{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 24px}
+.ptitle{text-align:center;font:700 22px var(--serif);color:var(--ink);margin:0 0 14px}
 .board{columns:240px;column-gap:20px;padding-top:16px}
+/* all notes live in a drawer: only the ▲ tab shows at the bottom until it is opened */
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:8;pointer-events:none;transform:translateY(calc(100% - 44px));transition:transform .35s ease}
+.drawer.open{transform:none}
+.dtab{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:0 auto;height:44px;padding:0 20px;border:0;border-radius:14px 14px 0 0;background:var(--paper);color:var(--red);font:700 16px var(--serif);cursor:pointer;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.dtab .arr{display:inline-block;font-size:12px;transition:transform .35s ease}
+.drawer.open .dtab .arr{transform:rotate(180deg)}
+.dpanel{pointer-events:auto;background:#f4f8fb;color:#22313b;max-height:70vh;overflow:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.3);padding:4px max(4vw,14px) 20px}
+@supports(height:100svh){.dpanel{max-height:70svh}}
+.dpanel .board{max-width:1000px;margin:0 auto}
 .card{background:var(--paper);break-inside:avoid;margin:0 0 20px;position:relative;color:#2a2320;border-radius:6px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(30,50,70,.18);display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
 .card svg{position:absolute;top:-14px;left:50%;width:34px;height:34px;margin-left:-17px}
 .card .msg{font:23px/1.35 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .card .from{font:21px var(--hand);text-align:right;margin-top:8px;color:#6b4b3e}
-.empty{text-align:center;color:#4b6577;padding:24px 16px;font-size:17px}
-footer{text-align:center;color:#4b6577;font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
+.empty{text-align:center;color:var(--mute);padding:24px 16px;font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
 .ov{position:fixed;inset:0;background:rgba(5,14,24,.72);display:none;place-items:center;z-index:10;padding:16px}
 .ov.on{display:grid}
 .sheet{background:var(--paper);color:#2a2320;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -95,9 +101,9 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:6px}
 .vmsg{font:28px/1.4 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
 .vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
 @media(max-width:600px){header{padding-top:20px}.kick{font-size:15px}.sub{font-size:15px;margin-bottom:12px}.cta{font-size:18px;padding:10px 24px;min-height:44px}.count{margin-top:8px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
-@media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}.drawer,.dtab .arr{transition:none}}
 </style>
 </head>
 <body>
@@ -159,10 +165,13 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
  <div class="in">
   <div id="pileWrap" hidden><p class="ptitle">트리에 다 못 매단 쪽지들</p><div class="pile" id="pile"></div></div>
   <div class="empty" id="empty" hidden>아직 매달린 쪽지가 없어요. 첫 번째 쪽지를 매달아 보세요.</div>
-  <details id="all"><summary>쪽지 모두 펼쳐 보기</summary><div class="board" id="board"></div></details>
   <footer>한 사람당 쪽지 한 장을 매달 수 있고, 쪽지를 쓴 기기와 브라우저에서 언제든 다시 열어 고칠 수 있어요.</footer>
  </div>
 </section>
+<div class="drawer" id="drawer" hidden>
+ <button class="dtab" id="dtab" type="button" aria-expanded="false" aria-controls="dpanel"><span class="arr" aria-hidden="true">▲</span> 쪽지 모두 보기 <span id="dcount"></span></button>
+ <div class="dpanel" id="dpanel" inert><div class="board" id="board"></div></div>
+</div>
 
 <div class="ov" id="ovWrite" role="dialog" aria-modal="true" aria-labelledby="wt">
  <form class="sheet" id="form">
@@ -265,6 +274,7 @@ const render=()=>{
  $('hint').hidden=!(live&&tree.querySelector('.tag.mine'));
  $('board').innerHTML=list.map(n=>`<button class="card" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
  $('empty').hidden=list.length>0;
+ $('drawer').hidden=!list.length;$('dcount').textContent=list.length?`(${list.length})`:'';
  $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
  $('toName').textContent=toName;
  $('writeBtn').textContent=notes.some(n=>n.id===me)?'내 쪽지 고치기':'쪽지 매달기';
@@ -276,7 +286,10 @@ const open=id=>{$(id).classList.add('on');setTimeout(()=>$(id).querySelector('te
 const close=()=>document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',close));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close()}));
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+/* drawer of all notes: the ▲ tab opens it, ▼ (or Esc) closes it; closed, its cards are inert so Tab skips them */
+const setDrawer=open=>{$('drawer').classList.toggle('open',open);$('dtab').setAttribute('aria-expanded',open);$('dpanel').inert=!open};
+$('dtab').addEventListener('click',()=>setDrawer(!$('drawer').classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.querySelector('.ov.on'))close();else setDrawer(false)});
 const toast=t=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)};
 
 const drawPicks=()=>{
