@@ -312,8 +312,8 @@ document.addEventListener('visibilitychange',()=>{ /* pause with the tab, carry 
 const bc=['#ff5a5f','#ffd166','#7bdff2','#9be564','#ff9ff3'];
 $('lights').innerHTML=[[140,150,262,148,180],[104,250,300,246,290],[60,380,342,372,430]].flatMap(([x1,y1,x2,y2,cy],r)=>Array.from({length:7+r*3},(_,i)=>{const t=(i+.5)/(7+r*3),x=x1+(x2-x1)*t,y=(1-t)**2*y1+2*(1-t)*t*cy+t*t*y2;
  /* each bulb twinkles at its own pace and starting point, with a soft glow around it */
- const cx=x.toFixed(1),cy=(y+5).toFixed(1),c=bc[(i+r)%5],d=(1.2+((i*7+r*3)%5)*.25).toFixed(2),dl=(-((i*13+r*5)%10)*.17).toFixed(2);
- return `<g class="bulb" style="--d:${d}s;--dl:${dl}s"><circle cx="${cx}" cy="${cy}" r="9" fill="${c}" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${c}"/></g>`})).join('');
+ const bx=x.toFixed(1),by=(y+5).toFixed(1),c=bc[(i+r)%5],d=(1.2+((i*7+r*3)%5)*.25).toFixed(2),dl=(-((i*13+r*5)%10)*.17).toFixed(2);
+ return `<g class="bulb" style="--d:${d}s;--dl:${dl}s"><circle cx="${bx}" cy="${by}" r="9" fill="${c}" opacity=".28"/><circle cx="${bx}" cy="${by}" r="4.5" fill="${c}"/></g>`})).join('');
 
 /* snow */
 const cv=$('snow'),cx=cv.getContext('2d');let flakes=[];
