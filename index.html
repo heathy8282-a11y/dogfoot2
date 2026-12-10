@@ -6,17 +6,20 @@
 <title>새해 롤링페이퍼</title>
 <meta name="claude:search" content="크리스마스 분위기의 새해 롤링페이퍼 페이지입니다. 방문한 사람이 닉네임과 메시지를 쓰고 장식 모양(별·방울·지팡이·쿠키·양말·사탕)을 골라 커다란 크리스마스 트리에 쪽지를 한 장씩 매달고, 쪽지를 눌러 메시지를 읽습니다. 눈 내리는 밤하늘을 산타 썰매와 루돌프가 날아다닙니다. 연하장, 방명록, 단체 카드와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
 /* VOICE: 다정하고 들뜬 연말 — 모두가 쪽지를 매다는 단체 연하장
    IDEA: 눈 내리는 밤, 마을 광장의 커다란 트리에 쪽지를 매다는 풍경
    PICTURE: 별과 전구가 달린 큰 트리가 화면 중심, 그 위를 산타 썰매와 루돌프가 가로질러 난다
-   COLOUR and TYPE: 깊은 겨울밤 하늘, 소나무 초록, 산타 빨강, 금빛 별, 눈 흰색 / Jua 제목, Nanum Pen Script 쪽지, Gowun Dodum 본문
+   COLOUR and TYPE: 깊은 겨울밤 하늘, 소나무 초록, 산타 빨강, 금빛 별, 눈 흰색 / Gowun Batang 제목(명조), Pretendard 본문·작은 버튼, Nanum Pen Script 쪽지 손글씨
    LAYOUT: 하늘(제목·버튼·산타) → 트리와 눈 언덕 → 다 못 단 쪽지 → 모두 펼쳐 보기 */
-:root{color-scheme:light dark;--sky1:light-dark(#173b57,#0b1c2c);--sky2:light-dark(#2a5b78,#14324a);--ink:#f7f3ea;--mute:light-dark(#d6e4ee,#a9bfd0);--red:#c8262f;--gold:#f0c35a;--paper:#fffaf0;--pink:#ffe3df;--mint:#e2f2e6;--blue:#e4eefb}
+:root{color-scheme:light dark;--sky1:light-dark(#173b57,#0b1c2c);--sky2:light-dark(#2a5b78,#14324a);--ink:#f7f3ea;--mute:light-dark(#d6e4ee,#a9bfd0);--red:#c8262f;--gold:#f0c35a;--paper:#fffaf0;--pink:#ffe3df;--mint:#e2f2e6;--blue:#e4eefb;
+ --serif:"Gowun Batang","Nanum Myeongjo",serif;--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--hand:"Nanum Pen Script",cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .sky{position:absolute;inset:0 0 auto;height:560px;pointer-events:none;overflow:hidden;z-index:4}
 .moon{position:absolute;right:8%;top:40px;width:70px;height:70px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.35)}
@@ -31,11 +34,11 @@ body{margin:0;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;
 @keyframes glow{to{opacity:.4}}
 header{position:relative;z-index:5;text-align:center;padding:48px max(5vw,16px) 8px}
 .kick{margin:0;color:var(--mute);font-size:17px}
-.to{font:clamp(36px,7vw,58px)/1.05 Jua,sans-serif;margin:6px 0 8px;text-wrap:balance}
+.to{font:700 clamp(36px,7vw,58px)/1.15 var(--serif);letter-spacing:-.01em;margin:6px 0 8px;text-wrap:balance}
 .to button{font:inherit;color:var(--gold);background:none;border:0;border-bottom:3px dashed transparent;padding:0;cursor:default}
 .to button.edit{cursor:pointer;border-bottom-color:rgba(240,195,90,.5)}
 .sub{font-size:17px;color:var(--mute);margin:0 auto 18px;max-width:34em}
-.cta{font:20px Jua,sans-serif;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #8d1219,0 10px 24px rgba(0,0,0,.3)}
+.cta{font:700 20px var(--serif);background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #8d1219,0 10px 24px rgba(0,0,0,.3)}
 .cta:active{transform:translateY(3px);box-shadow:0 1px 0 #8d1219}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{margin-top:12px;color:var(--mute);font-size:15px;min-height:1.6em}
@@ -56,35 +59,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .pile .tag:hover{animation:none}
 .below{background:#f4f8fb;color:#22313b;position:relative;z-index:5}
 .below .in{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px}
-.ptitle{text-align:center;font:22px Jua,sans-serif;color:#2b4a5e;margin:0 0 14px}
+.ptitle{text-align:center;font:700 22px var(--serif);color:#2b4a5e;margin:0 0 14px}
 details{margin-top:8px}
-summary{font:20px Jua,sans-serif;cursor:pointer;color:var(--red);text-align:center;list-style:none;min-height:44px;padding:10px}
+summary{font:700 20px var(--serif);cursor:pointer;color:var(--red);text-align:center;list-style:none;min-height:44px;padding:10px}
 summary::-webkit-details-marker{display:none}
 .board{columns:240px;column-gap:20px;padding-top:16px}
 .card{background:var(--paper);break-inside:avoid;margin:0 0 20px;position:relative;color:#2a2320;border-radius:6px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(30,50,70,.18);display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
 .card svg{position:absolute;top:-14px;left:50%;width:34px;height:34px;margin-left:-17px}
-.card .msg{font:23px/1.35 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.card .from{font:21px "Nanum Pen Script",cursive;text-align:right;margin-top:8px;color:#6b4b3e}
+.card .msg{font:23px/1.35 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.card .from{font:21px var(--hand);text-align:right;margin-top:8px;color:#6b4b3e}
 .empty{text-align:center;color:#4b6577;padding:24px 16px;font-size:17px}
 footer{text-align:center;color:#4b6577;font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
 .ov{position:fixed;inset:0;background:rgba(5,14,24,.72);display:none;place-items:center;z-index:10;padding:16px}
 .ov.on{display:grid}
 .sheet{background:var(--paper);color:#2a2320;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.sheet h2{font:28px Jua,sans-serif;margin:0 0 14px;color:var(--red)}
+.sheet h2{font:700 28px var(--serif);margin:0 0 14px;color:var(--red)}
 label{display:block;font-size:14px;color:#5b4a40;margin:12px 0 4px}
-input,textarea{width:100%;font:16px "Gowun Dodum",sans-serif;padding:10px 12px;border:2px solid #e2d6c3;border-radius:10px;background:#fff;color:#2a2320}
-textarea{font:22px/1.35 "Nanum Pen Script",cursive;min-height:150px;resize:vertical}
+input,textarea{width:100%;font:16px var(--sans);padding:10px 12px;border:2px solid #e2d6c3;border-radius:10px;background:#fff;color:#2a2320}
+textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .len{text-align:right;font-size:13px;color:#8a7768}
 .pick{display:flex;gap:10px;flex-wrap:wrap}
 .pick button{width:48px;height:48px;border-radius:12px;border:3px solid #e2d6c3;cursor:pointer;padding:4px;background:#fff}
 .pick button[aria-pressed=true]{border-color:var(--red)}
 .pick svg{width:100%;height:100%}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.btn{font:17px Jua,sans-serif;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:#ece3d3;color:#2a2320}
+.btn{font:600 16px var(--sans);border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:#ece3d3;color:#2a2320}
 .btn.pri{background:var(--red);color:#fff}.btn.del{background:none;color:var(--red);margin-right:auto}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:6px}
-.vmsg{font:28px/1.4 "Nanum Pen Script",cursive;white-space:pre-wrap;overflow-wrap:anywhere}
-.vfrom{text-align:right;font:26px "Nanum Pen Script",cursive;color:#6b4b3e;margin-top:14px}
+.vmsg{font:28px/1.4 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
+.vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
 @media(max-width:600px){header{padding-top:36px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}}
