@@ -5,6 +5,7 @@
 const COLORS = ['c0', 'c1', 'c2', 'c3'];
 const STICKERS = ['s0', 's1', 's2', 's3', 's4', 's5'];
 const MAX_NOTES = 1000;
+const MAX_LIKES = 500;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -142,6 +143,24 @@ export async function onRequest({ request, env }) {
   const id = await idOf(token);
   const key = 'note:' + id;
 
+  // POST ?action=like toggles this visitor's heart on any note; likes holds the ids of who pressed it.
+  if (request.method === 'POST' && action === 'like') {
+    const body = await readBody(request);
+    const noteId = String(body?.id || '');
+    if (!/^[0-9a-f]{16}$/.test(noteId)) return json({ error: 'bad-id' }, 400);
+    const old = await kv.get('note:' + noteId, 'json');
+    if (!old) return json({ error: 'not-found' }, 404);
+    const likes = Array.isArray(old.likes) ? old.likes.filter((v) => typeof v === 'string') : [];
+    const at = likes.indexOf(id);
+    if (at >= 0) likes.splice(at, 1);
+    else if (likes.length >= MAX_LIKES) return json({ error: 'too-many-likes' }, 409);
+    else likes.push(id);
+    const note = { ...old, likes };
+    await kv.put('note:' + noteId, JSON.stringify(note));
+    await forgetNotes();
+    return json({ note: { id: noteId, ...note } });
+  }
+
   if (request.method === 'PUT') {
     let body;
     try {
@@ -164,6 +183,7 @@ export async function onRequest({ request, env }) {
       edited: Date.now(),
       x: old?.x,
       y: old?.y,
+      likes: old?.likes,
     };
     await kv.put(key, JSON.stringify(note));
     await forgetNotes();

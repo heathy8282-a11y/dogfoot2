@@ -86,6 +86,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .card svg{position:absolute;top:-14px;left:50%;width:34px;height:34px;margin-left:-17px}
 .card .msg{font:23px/1.35 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .card .from{font:21px var(--hand);text-align:right;margin-top:8px;color:#6b4b3e}
+.card .hearts{font-size:14px;color:var(--red);text-align:right;margin-top:2px}
 .empty{text-align:center;color:var(--mute);padding:24px 16px;font-size:17px}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
 .linkbtn{display:inline-block;background:none;border:0;padding:10px 8px;min-height:44px;color:var(--mute);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -109,6 +110,9 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .btn{font:600 16px var(--sans);border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:#ece3d3;color:#2a2320}
 .btn.pri{background:var(--red);color:#fff}.btn.del{background:none;color:var(--red);margin-right:auto}
+.btn.like{margin-right:auto;background:#fff;border:2px solid #f2c9cc;color:var(--red);min-width:72px}
+.btn.like[aria-pressed=true]{background:#ffe3e5;border-color:var(--red)}
+.btn.like:not([hidden])+.btn.del{margin-right:0}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:6px}
 .vmsg{font:28px/1.4 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
 .vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
@@ -203,7 +207,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 </div>
 <div class="ov" id="ovView" role="dialog" aria-modal="true">
  <div class="sheet" id="viewBox"><div class="vmsg" id="vMsg"></div><div class="vfrom" id="vFrom"></div>
-  <div class="row"><button type="button" class="btn del" id="vDel" hidden>쪽지 떼기</button><button type="button" class="btn" id="vEdit" hidden>고치기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>
+  <div class="row"><button type="button" class="btn like" id="vLike" aria-pressed="false" hidden></button><button type="button" class="btn del" id="vDel" hidden>쪽지 떼기</button><button type="button" class="btn" id="vEdit" hidden>고치기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>
 </div>
 <div class="ov" id="ovAdmin" role="dialog" aria-modal="true" aria-labelledby="at">
  <form class="sheet" id="adminForm"><h2 id="at">주인 메뉴</h2>
@@ -305,7 +309,7 @@ const render=()=>{
  tree.insertAdjacentHTML('beforeend',hung.join(''));
  $('pileWrap').hidden=!extra.length;$('pile').innerHTML=extra.map(n=>tag(n)).join('');
  $('hint').hidden=!(live&&tree.querySelector('.tag.mine'));
- $('board').innerHTML=list.map(n=>`<button class="card" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div></button>`).join('');
+ $('board').innerHTML=list.map(n=>`<button class="card" type="button" data-id="${esc(n.id)}"><svg><use href="#${okS(n.s)}"/></svg><p class="msg">${esc(n.msg)}</p><div class="from">from. ${esc(n.from)}</div>${likesOf(n).length?`<div class="hearts">❤️ ${likesOf(n).length}</div>`:''}</button>`).join('');
  $('empty').hidden=list.length>0;
  $('drawer').hidden=!list.length;$('dcount').textContent=list.length?`(${list.length})`:'';
  $('count').textContent=live?(notes.length?`지금까지 ${notes.length}장의 쪽지가 매달렸어요`:''):({loading:'쪽지를 불러오는 중…',nostore:'쪽지 상자가 아직 연결되지 않았어요. 지금은 예시 쪽지예요.',fail:'쪽지를 불러오지 못했어요. 잠시 후 다시 들어와 주세요.'}[status]||'');
@@ -380,10 +384,28 @@ document.addEventListener('click',e=>{
  if(Date.now()-dropAt<400)return; /* the click that ends a drag should not open the note */
  const n=(live?notes:SAMPLE).find(x=>x.id===b.dataset.id);if(!n)return;viewing=n;
  $('vMsg').textContent=n.msg;$('vFrom').textContent='from. '+n.from;
+ drawLike(n);
  $('vEdit').hidden=!(live&&n.id===me);$('vDel').hidden=!(live&&(n.id===me||isAdmin));
  open('ovView');
 });
 $('vEdit').addEventListener('click',()=>{close();openWrite()});
+
+/* hearts: anyone can give each note one heart and take it back; my fresh change wins over stale lists for 90s */
+const hearted=new Map();
+const likesOf=n=>Array.isArray(n.likes)?n.likes:[];
+const drawLike=n=>{const b=$('vLike'),l=likesOf(n),mine=!!me&&l.includes(me);
+ b.hidden=!(live&&me);b.textContent=`${mine?'❤️':'♡'} ${l.length}`;b.setAttribute('aria-pressed',mine);
+ b.setAttribute('aria-label',`하트 ${l.length}개. ${mine?'누르면 하트를 취소해요':'누르면 하트를 줘요'}`)};
+const setLikes=(id,likes)=>{hearted.set(id,{likes,until:Date.now()+90000});notes=notes.map(n=>n.id===id?{...n,likes}:n);
+ if(pending?.note?.id===id)pending.note={...pending.note,likes};
+ if(viewing?.id===id){viewing={...viewing,likes};drawLike(viewing)}render()};
+$('vLike').addEventListener('click',async()=>{
+ if(!viewing||!live||!me)return;const n=viewing,before=likesOf(n);
+ setLikes(n.id,before.includes(me)?before.filter(v=>v!==me):[...before,me]);
+ try{const r=await fetch(API+'?action=like',{method:'POST',headers:{'content-type':'application/json','x-note-token':token},body:JSON.stringify({id:n.id})});
+  if(!r.ok)throw 0;setLikes(n.id,likesOf((await r.json()).note))}
+ catch{setLikes(n.id,before);toast('하트를 저장하지 못했어요')}
+});
 $('vDel').addEventListener('click',()=>{if(!viewing)return;if(viewing.id===me)removeNote();else adminDelete(viewing)});
 
 /* owner menu */
@@ -463,6 +485,7 @@ const load=async()=>{
   for(const [id,until] of gone)if(Date.now()>until)gone.delete(id);
   let list=data.notes.filter(n=>n&&n.msg&&!gone.has(n.id));
   if(pending&&Date.now()<pending.until){list=list.filter(n=>n.id!==me);if(pending.note)list.push(pending.note);list.sort(byAt)}
+  for(const [id,f] of hearted){if(Date.now()>f.until){hearted.delete(id);continue}list=list.map(n=>n.id===id?{...n,likes:f.likes}:n)}
   notes=list;live=true;status='ok';render();
  }catch{if(!live){status='fail';render()}}
 };
