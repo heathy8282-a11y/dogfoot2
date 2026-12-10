@@ -86,6 +86,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 footer{text-align:center;color:var(--mute);font-size:14px;padding:12px 16px 36px;max-width:640px;margin:0 auto}
 .linkbtn{display:inline-block;background:none;border:0;padding:10px 8px;min-height:44px;color:var(--mute);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sheet .note{font-size:14px;color:#6b5a4e;margin:6px 0 0}
+/* browsers switch Korean input off in type=password fields, so the owner password is a text field drawn as dots */
+.masked{-webkit-text-security:disc;text-security:disc}
 .showpw{display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 0;cursor:pointer}
 .showpw input{width:20px;height:20px;margin:0;padding:0}
 .ov{position:fixed;inset:0;background:rgba(5,14,24,.72);display:none;place-items:center;z-index:10;padding:16px}
@@ -198,7 +200,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 </div>
 <div class="ov" id="ovAdmin" role="dialog" aria-modal="true" aria-labelledby="at">
  <form class="sheet" id="adminForm"><h2 id="at">주인 메뉴</h2>
-  <div id="adminOff"><label for="fKey">비밀번호</label><input id="fKey" type="password" autocomplete="current-password" required>
+  <div id="adminOff"><label for="fKey">비밀번호</label><input id="fKey" type="text" class="masked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
    <label class="showpw"><input type="checkbox" id="showKey"> 비밀번호 보기</label>
    <p class="note">주인 비밀번호를 넣으면 이 기기에서 아무 쪽지나 뗄 수 있고, 받는 사람 이름을 바꿀 수 있어요.</p></div>
   <p id="adminOn" class="note" hidden>주인 모드가 켜져 있어요. 쪽지를 열면 "쪽지 떼기"가 보이고, 위쪽 받는 사람 이름을 눌러 바꿀 수 있어요.</p>
@@ -370,8 +372,8 @@ $('vDel').addEventListener('click',()=>{if(!viewing)return;if(viewing.id===me)re
 /* owner menu */
 const adminCall=async body=>{const r=await fetch(API+'?action=admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...body,key:adminKey.trim().normalize('NFC')})});
  if(!r.ok)throw r.status;return r.json()};
-const showAdmin=()=>{$('adminOff').hidden=isAdmin;$('adminOn').hidden=!isAdmin;$('adminLogout').hidden=!isAdmin;$('adminGo').hidden=isAdmin;$('fKey').required=!isAdmin;$('adminErr').textContent='';$('fKey').value='';$('fKey').type='password';$('showKey').checked=false};
-$('showKey').addEventListener('change',()=>{$('fKey').type=$('showKey').checked?'text':'password'});
+const showAdmin=()=>{$('adminOff').hidden=isAdmin;$('adminOn').hidden=!isAdmin;$('adminLogout').hidden=!isAdmin;$('adminGo').hidden=isAdmin;$('fKey').required=!isAdmin;$('adminErr').textContent='';$('fKey').value='';$('fKey').classList.add('masked');$('showKey').checked=false};
+$('showKey').addEventListener('change',()=>{$('fKey').classList.toggle('masked',!$('showKey').checked)});
 $('adminBtn').addEventListener('click',()=>{showAdmin();open('ovAdmin')});
 $('adminForm').addEventListener('submit',async e=>{e.preventDefault();if(isAdmin)return;
  adminKey=$('fKey').value;$('adminGo').disabled=true;
