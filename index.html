@@ -40,6 +40,10 @@ header{position:relative;z-index:5;text-align:center;padding:48px max(5vw,16px) 
 .sub{font-size:17px;color:var(--mute);margin:0 auto 18px;max-width:34em}
 .cta{font:700 20px var(--serif);background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #8d1219,0 10px 24px rgba(0,0,0,.3)}
 .cta:active{transform:translateY(3px);box-shadow:0 1px 0 #8d1219}
+.actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.iconbtn{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;display:inline-grid;place-items:center;padding:0;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.22)}
+.iconbtn svg{width:22px;height:22px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{margin-top:12px;color:var(--mute);font-size:15px;min-height:1.6em}
 .stage{position:relative;z-index:5}
@@ -147,7 +151,10 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
  <p class="kick">2027 새해 롤링페이퍼</p>
  <h1 class="to">To. <button id="toName" type="button" disabled>우리 모두에게</button></h1>
  <p class="sub">메리 크리스마스, 그리고 새해 복 많이 받으세요. 트리에 마음을 담은 쪽지를 하나 매달아 주세요.</p>
- <button class="cta" id="writeBtn" type="button">쪽지 매달기</button>
+ <div class="actions">
+  <button class="cta" id="writeBtn" type="button">쪽지 매달기</button>
+  <button class="iconbtn" id="shareBtn" type="button" aria-label="친구에게 공유" title="친구에게 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></button>
+ </div>
  <div class="count" id="count">쪽지를 불러오는 중…</div>
  <div class="hint" id="hint" hidden>금빛으로 반짝이는 내 장식을 끌어서 자리를 옮길 수 있어요.</div>
 </header>
@@ -336,6 +343,16 @@ const openWrite=()=>{
  open('ovWrite');
 };
 $('writeBtn').addEventListener('click',openWrite);
+
+/* share: phones get the system share sheet (KakaoTalk and the like); computers copy the address */
+$('shareBtn').addEventListener('click',async()=>{
+ const url=location.origin+location.pathname;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({title:document.title,text:'트리에 쪽지를 매달아 주세요 🎄',url});return}catch(e){if(e&&e.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요. 친구에게 붙여 넣어 보내 주세요!')}
+ catch{prompt('아래 주소를 복사해서 친구에게 보내 주세요',url)}
+});
 $('form').addEventListener('input',()=>{try{localStorage.setItem('rp-draft',JSON.stringify({msg:$('fMsg').value,from:$('fFrom').value}))}catch{}});
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
