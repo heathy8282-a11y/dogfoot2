@@ -48,7 +48,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 @media(max-width:600px){.tree{width:min(96vw,max(180px,(100vh - var(--head,300px) - 68px)*.8))}}
 @supports(height:100svh){@media(max-width:600px){.tree{width:min(96vw,max(180px,(100svh - var(--head,300px) - 68px)*.8))}}}
 .tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hill{height:70px;margin-top:-60px;background:radial-gradient(120% 140px at 50% 100%,#f4f8fb 60%,transparent 61%);position:relative;z-index:4}
+/* a thin snow ground under the tree; it no longer overlaps the presents (the tree picture has its own snow mound that scales with it) */
+.hill{height:28px;margin-top:-4px;background:radial-gradient(ellipse 55% 100% at 50% 0,#f4f8fb 96%,transparent 100%);position:relative;z-index:4}
 .tag{position:absolute;transform:translate(-50%,0) rotate(var(--r));transform-origin:50% 0;width:clamp(30px,8%,58px);border:0;padding:0;background:none;cursor:pointer;font:inherit}
 .tag:hover,.tag:focus-visible{animation:swing .9s ease-in-out}
 @keyframes swing{30%{transform:translate(-50%,0) rotate(calc(var(--r) + 10deg))}65%{transform:translate(-50%,0) rotate(calc(var(--r) - 7deg))}}
@@ -149,6 +150,7 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
   <svg viewBox="0 0 400 500" aria-hidden="true">
    <ellipse cx="200" cy="478" rx="170" ry="16" fill="rgba(0,0,0,.25)"/>
    <rect x="180" y="420" width="40" height="58" rx="4" fill="#6b4226"/><rect x="180" y="420" width="12" height="58" fill="#8a5a36"/>
+   <path d="M20 500 Q200 458 380 500 Z" fill="#f4f8fb"/>
    <path d="M200 40 L300 170 Q290 176 270 172 L350 290 Q330 298 305 292 L390 430 Q300 446 200 440 Q100 446 10 430 L95 292 Q70 298 50 290 L130 172 Q110 176 100 170 Z" fill="url(#tg)"/>
    <path d="M200 40 L130 172 Q110 176 100 170 Z M130 172 L50 290 Q70 298 95 292 L140 190Z M95 292 L10 430 Q60 438 110 440 L140 300Z" fill="#2a8456" opacity=".55"/>
    <path d="M140 150 Q200 180 262 148 M104 250 Q200 290 300 246 M60 380 Q200 430 342 372" stroke="#f0c35a" stroke-width="3" fill="none" opacity=".8"/>
