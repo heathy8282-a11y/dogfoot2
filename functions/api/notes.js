@@ -39,11 +39,45 @@ const listNotes = async (kv) => {
   return notes.sort((a, b) => (a.at || 0) - (b.at || 0));
 };
 
+// The free KV plan allows only 1,000 list operations a day, so the full list is remembered for 60 seconds:
+// in this worker's memory, and in the edge cache where that is available. Any write forgets it.
+const LIST_TTL_MS = 60_000;
+const CACHE_KEY = new Request('https://notes-cache.internal/list');
+let remembered = null; // { at, notes }
+
+const cachedNotes = async (kv) => {
+  if (remembered && Date.now() - remembered.at < LIST_TTL_MS) return remembered.notes;
+  try {
+    const hit = await caches.default.match(CACHE_KEY);
+    if (hit) {
+      const notes = await hit.json();
+      remembered = { at: Date.now(), notes };
+      return notes;
+    }
+  } catch {}
+  const notes = await listNotes(kv);
+  remembered = { at: Date.now(), notes };
+  try {
+    await caches.default.put(
+      CACHE_KEY,
+      new Response(JSON.stringify(notes), { headers: { 'cache-control': `max-age=${LIST_TTL_MS / 1000}` } }),
+    );
+  } catch {}
+  return notes;
+};
+
+const forgetNotes = async () => {
+  remembered = null;
+  try {
+    await caches.default.delete(CACHE_KEY);
+  } catch {}
+};
+
 export async function onRequest({ request, env }) {
   const kv = env.NOTES;
   if (!kv) return json({ error: 'no-storage' }, 503);
 
-  if (request.method === 'GET') return json({ notes: await listNotes(kv) });
+  if (request.method === 'GET') return json({ notes: await cachedNotes(kv) });
 
   const token = tokenOf(request);
   if (!token) return json({ error: 'no-token' }, 401);
@@ -62,10 +96,7 @@ export async function onRequest({ request, env }) {
     if (!msg || !from) return json({ error: 'empty' }, 400);
 
     const old = await kv.get(key, 'json');
-    if (!old) {
-      const count = (await kv.list({ prefix: 'note:', limit: MAX_NOTES })).keys.length;
-      if (count >= MAX_NOTES) return json({ error: 'full' }, 409);
-    }
+    if (!old && (await cachedNotes(kv)).length >= MAX_NOTES) return json({ error: 'full' }, 409);
     const note = {
       msg,
       from,
@@ -77,6 +108,7 @@ export async function onRequest({ request, env }) {
       y: old?.y,
     };
     await kv.put(key, JSON.stringify(note));
+    await forgetNotes();
     return json({ note: { id, ...note } });
   }
 
@@ -95,11 +127,13 @@ export async function onRequest({ request, env }) {
     if (!old) return json({ error: 'not-found' }, 404);
     const note = { ...old, x, y };
     await kv.put(key, JSON.stringify(note));
+    await forgetNotes();
     return json({ note: { id, ...note } });
   }
 
   if (request.method === 'DELETE') {
     await kv.delete(key);
+    await forgetNotes();
     return json({ ok: true });
   }
 

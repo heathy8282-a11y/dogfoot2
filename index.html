@@ -388,7 +388,7 @@ treeBox.addEventListener('keydown',e=>{
 
 render();
 
-/* live data: load the notes, then check again every 20 seconds.
+/* live data: load the notes, then check again every 60 seconds (the free storage plan has a small daily limit).
    Cloudflare storage can take up to a minute to show a change everywhere, so my own fresh change is kept on top for 90 seconds. */
 const load=async()=>{
  try{const r=await fetch(API,{cache:'no-store'});
@@ -402,7 +402,7 @@ const load=async()=>{
 (async()=>{
  try{me=await idOf(token)}catch{}
  await load();
- setInterval(()=>{if(!document.hidden)load()},20000);
+ setInterval(()=>{if(!document.hidden)load()},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 }
