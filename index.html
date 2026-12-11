@@ -22,7 +22,14 @@
 body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;min-height:100vh;padding-bottom:56px;background:linear-gradient(var(--sky1),var(--sky2) 70%,#3d6f8a)}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .sky{position:absolute;inset:0 0 auto;height:560px;pointer-events:none;overflow:hidden;z-index:4}
-.moon{position:absolute;right:8%;top:40px;width:70px;height:70px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.35)}
+.moon{position:absolute;right:8%;top:40px;width:70px;height:70px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.35);z-index:7;border:0;padding:0;cursor:pointer;animation:breathe 5s ease-in-out infinite}
+/* tap the moon for a surprise wish: it pops, and a speech bubble appears under it for a few seconds */
+@keyframes breathe{50%{box-shadow:0 0 54px 18px rgba(255,240,190,.5)}}
+.moon.pop{animation:moonpop .6s ease-out}
+@keyframes moonpop{40%{transform:scale(1.15);box-shadow:0 0 70px 26px rgba(255,240,190,.75)}}
+.moonsay{position:absolute;top:122px;right:max(12px,calc(8% - 20px));--tail:55px;z-index:7;max-width:min(260px,72vw);background:var(--paper);color:#2a2320;font:700 16px/1.5 var(--serif);padding:12px 16px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;animation:sayin .25s ease-out;transform-origin:calc(100% - var(--tail)) 0}
+.moonsay::before{content:"";position:absolute;top:-9px;right:calc(var(--tail) - 9px);border:9px solid transparent;border-top:0;border-bottom-color:var(--paper)}
+@keyframes sayin{from{opacity:0;transform:scale(.85)}}
 .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7}
 .sleigh{position:absolute;top:var(--y);left:0;width:clamp(220px,34vw,360px);animation:fly var(--d) linear infinite;animation-delay:var(--dl);transform:translateX(110vw)}
 .sleigh svg{width:100%;height:auto;display:block;animation:bob 1.6s ease-in-out infinite}
@@ -122,8 +129,9 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 .vmsg{font:28px/1.4 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
 .vfrom{text-align:right;font:26px var(--hand);color:#6b4b3e;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#fff;color:#2a2320;padding:10px 18px;border-radius:99px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
-@media(max-width:600px){header{padding-top:20px}.kick{font-size:15px}.sub{font-size:15px;margin-bottom:12px}.cta{font-size:18px;padding:10px 24px;min-height:44px}.count{margin-top:8px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.sky{height:420px}}
+@media(max-width:600px){header{padding-top:20px}.kick{font-size:15px}.sub{font-size:15px;margin-bottom:12px}.cta{font-size:18px;padding:10px 24px;min-height:44px}.count{margin-top:8px}.tag .str{height:8px}.moon{width:46px;height:46px;top:20px}.moonsay{top:78px;--tail:43px;font-size:15px}.sky{height:420px}}
 #lights .bulb{animation:twinkle var(--d,1.6s) ease-in-out var(--dl,0s) infinite alternate}
+@media(prefers-reduced-motion:reduce){.moon,.moon.pop,.moonsay{animation:none}}
 @keyframes twinkle{from{opacity:1}to{opacity:.3}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}#lights .bulb{animation:none}.musicbtn[aria-pressed=true] svg{animation:none}.sleigh{animation:none;transform:none;left:6%}.sleigh+.sleigh{display:none}.sleigh svg,.legs,.nose,.tag.new .orn{animation:none}.tag:hover,.tag:focus-visible{animation:none}.drawer,.dtab .arr{transition:none}}
 </style>
@@ -155,10 +163,12 @@ textarea{font:22px/1.35 var(--hand);min-height:150px;resize:vertical}
 <canvas id="snow" aria-hidden="true"></canvas>
 <button class="iconbtn musicbtn" id="musicBtn" type="button" aria-pressed="false" aria-label="징글벨 캐럴 켜기" title="징글벨 캐럴 켜기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
 <div class="sky" aria-hidden="true">
- <div class="moon"></div><div class="stars" id="stars"></div>
+ <div class="stars" id="stars"></div>
  <div class="sleigh" style="--y:110px;--d:16s;--dl:-3s"><svg viewBox="0 0 300 90"></svg></div>
  <div class="sleigh" style="--y:300px;--d:23s;--dl:-14s;width:clamp(150px,20vw,220px);opacity:.75"><svg viewBox="0 0 300 90"></svg></div>
 </div>
+<button class="moon" id="moon" type="button" aria-label="보름달: 누르면 깜짝 덕담이 나와요" title="눌러 보세요"></button>
+<div class="moonsay" id="moonSay" role="status" aria-live="polite" hidden></div>
 <header>
  <p class="kick">2027 새해 롤링페이퍼</p>
  <h1 class="to">To. <button id="toName" type="button" disabled>우리 모두에게</button></h1>
@@ -264,6 +274,39 @@ const SLEIGH=`<g opacity=".9">${[0,1,2,3,4,5].map(i=>`<circle cx="${250+i*9}" cy
  <circle cx="208" cy="18" r="9" fill="#f6cfae"/><path d="M199 20 Q200 34 210 32 Q216 30 216 21 Q208 26 199 20Z" fill="#fff"/><circle cx="203" cy="16" r="1.2" fill="#333"/>
  <path d="M198 13 Q206 -2 224 6 L218 12 Z" fill="#d42a33"/><rect x="196" y="10" width="22" height="5" rx="2.5" fill="#fff"/><circle cx="225" cy="7" r="3.5" fill="#fff"/>`;
 document.querySelectorAll('.sleigh svg').forEach(s=>s.innerHTML=SLEIGH);
+
+/* moon: each tap pops the moon and shows a different new-year wish under it for a few seconds */
+const MOON_WISHES=[
+ '2027년엔 웃을 일이 두 배로 많아질 거예요 😊',
+ '달님이 말해요: 올해 고생 많았어요, 정말로 🌕',
+ '곧 기다리던 좋은 소식이 찾아와요 📮',
+ '새해엔 건강이 1순위! 따뜻하게 입어요 🧣',
+ '당신이 바라는 일, 생각보다 가까이 있어요 ✨',
+ '내년 이맘때 오늘을 떠올리며 웃게 될 거예요',
+ '올해의 행운 지수: ★★★★★ 만점!',
+ '좋은 사람들이 당신 곁에 계속 모여들 거예요 🤝',
+ '새해엔 하고 싶었던 일 하나, 꼭 시작해 봐요 🚀',
+ '오늘 밤 꿈에 산타가 다녀갈지도 몰라요 🎅',
+ '쉬어 가도 괜찮아요. 충분히 잘하고 있어요 🍵',
+ '이번 겨울, 마음까지 따뜻해지는 일이 생겨요 ☕',
+ '새해엔 지갑도 마음도 넉넉해질 거예요 💰',
+ '당신의 웃음은 누군가의 하루를 밝혀요 💡',
+ '작은 소원 하나를 달님에게 빌어 보세요. 들어줄게요 🌙',
+ '내년엔 맛있는 걸 많이 먹게 될 운세예요 🍰',
+ '걱정은 눈처럼 녹고, 좋은 일만 쌓일 거예요 ❄️',
+ '오래 연락 못 한 친구에게서 반가운 연락이 와요 📱',
+ '메리 크리스마스! 루돌프가 안부 전해 달래요 🦌',
+ '2027년, 당신의 해가 될 거예요 🎉'];
+{let last=-1,hideT=0;const moon=$('moon'),say=$('moonSay');
+ const hideSay=()=>{say.hidden=true};
+ moon.addEventListener('click',()=>{
+  let i;do{i=Math.floor(Math.random()*MOON_WISHES.length)}while(i===last&&MOON_WISHES.length>1);last=i;
+  say.textContent=MOON_WISHES[i];say.hidden=false;
+  say.style.animation='none';void say.offsetWidth;say.style.animation='';
+  moon.classList.remove('pop');void moon.offsetWidth;moon.classList.add('pop');
+  clearTimeout(hideT);hideT=setTimeout(hideSay,4500)});
+ moon.addEventListener('animationend',e=>{if(e.animationName==='moonpop')moon.classList.remove('pop')});
+ say.addEventListener('click',()=>{clearTimeout(hideT);hideSay()});}
 
 /* carol: the Jingle Bells chorus (public domain) played as a quiet music box with Web Audio; nothing plays until the button is pressed */
 const TUNE=[ /* [midi note, beats] */
